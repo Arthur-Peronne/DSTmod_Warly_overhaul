@@ -35,9 +35,9 @@
   - [x] Si `GetMultiplier == 0` : retourner false sans consommer + message de refus
   - [x] Override `PrefersToEat` (pas `Eat`) + listener `wonteatfood` pour le speech SAME_OLD_5
 
-- [ ] **7bis. Option: modification des multiplicateurs par l'utilisateur du mod**
-  - [ ] Creer les options dans modinfo.lua
-  - [ ] Brancher les options dans le code
+- [x] **7bis. Option: modification des multiplicateurs par l'utilisateur du mod**
+  - [x] Creer les options dans modinfo.lua
+  - [x] Brancher les options dans le code
 
 
 ---

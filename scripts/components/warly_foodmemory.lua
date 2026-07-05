@@ -48,8 +48,9 @@ function WFoodMemory:GetMultiplier(prefab)
     if occ == 0 then
         return 1
     end
-    return WARLY_CONFIG.MULTIPLIERS[occ] or 0
+    return WARLY_MULTIPLIERS_OPTION[occ] or 0
 end
+
 
 function WFoodMemory:OnSave()
     if #self.queue > 0 then

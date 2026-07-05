@@ -1,6 +1,6 @@
 name = "Warly Overhaul"
-description = "A complete rework of Warly: FIFO food memory, 15 exclusive dishes, Portable Crock Pot and Chef Pouch."
-author = "Arthur Peronne"
+description = "A complete rework of Warly: FIFO food memory, seasonings transformed into dishes, and various QoL modifications."
+author = "Arthur P"
 version = "0.1.0"
 
 api_version = 10
@@ -15,6 +15,30 @@ client_only_mod = false
 icon_atlas = nil
 icon = nil
 
+local MULTIPLIER_OPTIONS = {
+    {description = "0.00", data = 0.00},
+    {description = "0.05", data = 0.05},
+    {description = "0.10", data = 0.10},
+    {description = "0.15", data = 0.15},
+    {description = "0.20", data = 0.20},
+    {description = "0.25", data = 0.25},
+    {description = "0.30", data = 0.30},
+    {description = "0.35", data = 0.35},
+    {description = "0.40", data = 0.40},
+    {description = "0.45", data = 0.45},
+    {description = "0.50", data = 0.50},
+    {description = "0.55", data = 0.55},
+    {description = "0.60", data = 0.60},
+    {description = "0.65", data = 0.65},
+    {description = "0.70", data = 0.70},
+    {description = "0.75", data = 0.75},
+    {description = "0.80", data = 0.80},
+    {description = "0.85", data = 0.85},
+    {description = "0.90", data = 0.90},
+    {description = "0.95", data = 0.95},
+    {description = "1.00", data = 1.00},
+}
+
 configuration_options = {
     {
         name    = "memory_size",
@@ -26,6 +50,30 @@ configuration_options = {
             {description = "Fixed: 4",        data = 4},
         },
         default = "default",
+    },
+    {
+        name    = "multiplier_1",
+        label   = "Memory Multiplier (1st repeat)",
+        options = MULTIPLIER_OPTIONS,
+        default = 0.75,
+    },
+    {
+        name    = "multiplier_2",
+        label   = "Memory Multiplier (2nd repeat)",
+        options = MULTIPLIER_OPTIONS,
+        default = 0.50,
+    },
+    {
+        name    = "multiplier_3",
+        label   = "Memory Multiplier (3rd repeat)",
+        options = MULTIPLIER_OPTIONS,
+        default = 0.25,
+    },
+    {
+        name    = "multiplier_4",
+        label   = "Memory Multiplier (4th repeat)",
+        options = MULTIPLIER_OPTIONS,
+        default = 0.00,
     },
     {
     name    = "show_hud",

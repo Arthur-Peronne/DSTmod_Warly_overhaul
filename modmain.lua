@@ -2,6 +2,12 @@ print("[Warly Overhaul] modmain.lua loaded")
 
 GLOBAL.require("warly_config")
 GLOBAL.WARLY_MEMORY_SIZE_OPTION = GetModConfigData("memory_size")
+GLOBAL.WARLY_MULTIPLIERS_OPTION = {
+    GetModConfigData("multiplier_1"),
+    GetModConfigData("multiplier_2"),
+    GetModConfigData("multiplier_3"),
+    GetModConfigData("multiplier_4"),
+}
 GLOBAL.WARLY_CURRENT_CHEF = nil
 
 local _require = GLOBAL.require
