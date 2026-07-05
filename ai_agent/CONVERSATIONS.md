@@ -322,3 +322,91 @@ Reste : `glowberrymousse` (délibérément mis de côté — cas le plus complex
 ### Prochaine étape
 
 **Phase 4 — Étape 10 (fin)** : `glowberrymousse` (recette simplifiée + hunger 37.5→25 + décroissance lumière custom côté client)
+
+---
+
+## Session 10 — 2026-06-30 (suite)
+
+### Ce qui a été fait
+
+**Phase 4, Étape 10 — glowberrymousse : debug intensif, non terminée**
+
+Session entièrement consacrée à débugger la durée "infinie" de la lumière de la glowberry mousse. Aucune des approches testées n'a résolu le problème. Session interrompue par l'utilisateur pour documenter l'état avant de continuer.
+
+**Analyses effectuées :**
+
+- Durée vanilla réelle calculée et vérifiée dans tuning.lua/wormlight.lua : `WORMLIGHT_DURATION * GREATER_DURATION_MULT = 960s = 2 jours en jeu` (pas infinie — le bug est donc plus profond que le simple "duration trop courte")
+- Architecture duale wormlight lue en détail : entité sort (`wormlight_light_greater`, non-réseau, serveur) vs entité visuelle (`wormlight_light_fx_greater`, réseau). `_lightmaxframe` du FX entity indépendant de `spell.duration`.
+- `MakePreparedFood` : guard `if not TheWorld.ismastersim then return inst end` → `edible` est serveur uniquement → `AddPrefabPostInit("glowberrymousse")` fire côté client avec `inst.components.edible = nil` (confirmé par print en jeu : `ismastersim = false, no edible component, bailing`)
+- `eater.lua` : `PushEvent("oneat")` à la ligne 302 fire **avant** `edible:OnEaten()` à la ligne 307 → `eater.wormlight` n'est pas encore défini quand le listener "oneat" s'exécute
+
+**Trois approches tentées, toutes sans effet :**
+
+1. `AddPrefabPostInit("wormlight_light_greater", fn)` pour modifier `spell.duration` → ne fire jamais (zéro output console même côté serveur) — mystère inexpliqué, spécifique aux entités non-réseau créées en interne
+
+2. `AddPrefabPostInit("glowberrymousse", fn)` wrappant `edible.oneaten` pour modifier `spell.duration = TUNING.TOTAL_DAY_TIME` après l'`orig` → aucun effet observable, malgré que le code soit syntaxiquement correct
+
+3. `ListenForEvent("oneat")` dans `AddPrefabPostInit("warly", ...)` avec `DoTaskInTime(0, fn)` pour modifier `spell.duration` → aucun effet
+
+**Conclusion sur `spell.duration`** : modifier ce champ après coup semble inefficace pour des raisons non résolues (peut-être que `Spell:OnUpdate` ne tick pas pour ces entités non-réseau). Toutes les tentatives de modifier la valeur ont échoué silencieusement.
+
+**Erreur d'architecture identifiée par l'utilisateur** : la tentative 3 mettait le timer sur Warly spécifiquement → incorrect. Les effets d'un aliment appartiennent à l'**item** (via `AddPrefabPostInit` sur le food), pas au personnage. Un autre joueur en multi qui mange la mousse doit aussi bénéficier de la durée modifiée.
+
+**Approche finale à tester (non implémentée à l'arrêt de la session) :**
+
+Abandonner `spell.duration` complètement. Wrapper `edible.oneaten` dans `AddPrefabPostInit("glowberrymousse", ...)`, appeler `DoTaskInTime(TUNING.TOTAL_DAY_TIME, fn)` sur `eater` (pas `inst` Warly), forcer `spell:OnFinish()` directement après 480s. Check `eater.wormlight.prefab == "wormlight_light_greater"` dans le callback pour éviter de couper une lumière vanilla si le joueur a mangé un wormlight ordinaire entre-temps.
+
+**État de modmain.lua à l'arrêt :**
+- Recette glowberrymousse active (warly_only, hunger = CALORIES_MED)
+- `AddPrefabPostInit("glowberrymousse")` règle le `hungervalue` correctement
+- Bloc décroissance visuelle (`WormLightGreaterCustomUpdate` + `AddPrefabPostInit("wormlight_light_fx_greater")`) actif avec `_lightmaxframe` aligné sur `TOTAL_DAY_TIME`
+- Durée du sort : **toujours infinie**, prochaine étape à implémenter
+
+### Leçons de debugging
+
+- Toujours vérifier les constantes TUNING avec grep avant d'affirmer — HEALING_SMALL = 3 (pas 8, c'est HEALING_MEDSMALL = 8)
+- `AddPrefabPostInit` ne fire pas pour les entités non-réseau créées en interne (`wormlight_light_greater`) — ne pas en dépendre
+- `eater.lua` : oneat (ligne 302) précède edible:OnEaten() (ligne 307) → `eater.wormlight` nil au moment du listener oneat
+- Modifier `spell.duration` directement est non fiable — préférer `DoTaskInTime + OnFinish()` (pattern vanilla)
+- Le comportement d'un aliment doit être modifié sur l'item, pas sur le personnage qui le consomme
+
+### Prochaine étape
+
+**Phase 4 — Étape 10 (fin)** : implémenter et tester le pattern `AddPrefabPostInit("glowberrymousse")` + `edible.oneaten` wrapper + `DoTaskInTime(TUNING.TOTAL_DAY_TIME)` sur `eater` + `spell:OnFinish()` avec check `.prefab == "wormlight_light_greater"`.
+
+---
+
+## Session 11 — 2026-07-05
+
+### Ce qui a été fait
+
+**Glowberrymousse — durée du sort enfin résolue** (approche méthodique, un test à la fois plutôt que le pattern complexe envisagé en session 10) :
+
+- Validé à la main en console que modifier `spell.duration` sur un sort actif fonctionne très bien (`lifetime` en secondes réelles) — **le diagnostic "durée infinie" de la session 10 était faux**. Cause racine trouvée : `c_skip` s'appuie sur `LongUpdate`, qui n'avance que les composants enregistrés via `RegisterStaticComponentLongUpdate` — `spell.lua` ne s'y enregistre jamais, donc `c_skip` laissait le sort figé pendant tout le skip, donnant l'illusion que la modification de `duration` n'avait aucun effet.
+- Pattern final retenu (beaucoup plus simple que le `DoTaskInTime` + `OnFinish()` forcé envisagé en session 10, qui n'est **pas** nécessaire) : modifier `eater.wormlight.components.spell.duration` directement dans le wrapper `edible.oneaten` du plat, après l'appel à `orig_oneaten` (synchrone, pas besoin de déférer).
+- Décroissance visuelle du rayon repensée : fenêtre de fondu **fixe** (60s réelles, configurable via `WORMLIGHT_DECAY_SECONDS`) plutôt qu'un pourcentage de la durée totale — sinon le bonus ×1.5 Warly (tâche 12) allongerait aussi le fondu. Point de départ du fondu calculé côté serveur et synchronisé au client via un nouveau `net_ushortint` dédié sur l'entité FX (`wormlight_light_fx_greater`).
+- Détail complet (code final, calculs, piège de la branche `_lightdead`) dans `TECHNICAL.md`, section "Session 11".
+
+**Revue de code générale de `modmain.lua`/`modinfo.lua`/`scripts/`** (demandée par l'utilisateur, "vérifier doublons, erreurs, complexité inutile") — bugs trouvés et corrigés :
+
+1. `portableblender`/`portableblender_item`/`portablespicer_item` : les 3 blocs `AddPrefabPostInit` utilisaient `TheWorld` sans préfixe `GLOBAL.` → crash au premier `c_give` réel (jamais déclenché avant car le craft était déjà bloqué par ailleurs). Corrigé avec `GLOBAL.TheWorld` + nil-guard. **Bug latent présent depuis la Phase 1**, révélé seulement en testant les items directement.
+2. `portableblender_item` ne recevait jamais sa restriction `deployable` (le code ciblait `"portableblender"`, la structure posée, qui n'a pas ce composant — seul `_item` l'a). Corrigé en séparant en deux blocs distincts.
+3. `frogfishbowl` et `voltgoatjelly` avaient un champ `oneatenfn` mort dans leur table recette (dupliquant sans effet la logique déjà correcte du wrapper `AddPrefabPostInit`) — commenté.
+4. `scripts/warly_config.lua` : `EXCLUSIVE_DISHES` contenait `"voltgoatchaudfroid"` (nom de spec) au lieu du vrai id `"voltgoatjelly"` — aurait cassé le bonus +15 faim de la tâche 12 silencieusement.
+5. `glowberrymousse` : champ `health` manquant dans la table recette (probable affichage Cookbook à 0 HP) — ajouté.
+6. Widget HUD dupliquait les seuils de mémoire (35/70, tailles 2/3/4) en dur au lieu de lire `WARLY_CONFIG` — remplacé par une lecture directe de la config, avec `GLOBAL.require("warly_config")` ajouté en haut de `modmain.lua` pour que le client y ait aussi accès.
+7. Fausse alerte sur `bonesoup` : le test `tags.inedible and tags.inedible < 3` est en fait correct — `boneshard` porte lui-même `inedible=1` (vérifié dans `cooking.lua`), donc 2 boneshards seuls donnent déjà `tags.inedible=2`, et la limite à 3 bloque bien tout filler additionnel. Pas de correctif nécessaire.
+
+### Leçons de debugging (détail complet dans TECHNICAL.md)
+
+- `c_skip`/`LongUpdate` n'avancent que les composants qui s'y enregistrent explicitement — vérifier avant de s'en servir pour tester une mécanique en temps réel (`Spell` n'est pas concerné).
+- `TheWorld` nécessite `GLOBAL.TheWorld` dans le sandbox mod, comme `GetString`/`net_string` — plusieurs blocs plus anciens du fichier ne le faisaient pas correctement, mais n'avaient simplement jamais été exercés.
+- Un `require(...)` fait depuis un composant serveur-only ne peuple le global que côté serveur — `modmain.lua` doit faire son propre `GLOBAL.require(...)` pour que le client y ait accès aussi.
+- En Lua, `==` est sûr avec `nil` mais `<`/`>`/`<=`/`>=` ne le sont pas (erreur directe) — toujours garder `tags.x and tags.x < N`, jamais juste `tags.x < N`.
+- Un champ `oneatenfn` dans une table passée à `cooking.recipes[...]` ne sert absolument à rien (confirmé une seconde fois par grep exhaustif) — seul `AddPrefabPostInit` + wrapper `edible.oneaten` fonctionne.
+
+### Prochaine étape
+
+**Phase 4 — Étape 10** : il ne reste que l'ajustement des ingrédients de `glowberrymousse` (1 glowberry value + 1 fruit value, au lieu de la recette vanilla wormlight/wormlight_lesser + 2 fruits) pour clore complètement cette tâche.
+
+Ensuite : **Étape 11** (créer les 7 nouveaux plats), **Étape 12** (bonus +15 faim / ×1.5 durée — le mécanisme de synchronisation de durée posé cette session pour la mousse sera directement réutile ici), **Étape 13** (toggle plats mangeables par tous).

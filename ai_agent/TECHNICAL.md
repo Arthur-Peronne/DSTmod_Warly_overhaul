@@ -527,3 +527,190 @@ AddPrefabPostInit("moqueca", function(inst)
     end
 end)
 ```
+
+---
+
+## Leçons apprises — système wormlight (glowberrymousse)
+
+### Architecture duale : spell entity vs FX entity
+
+La glowberry mousse crée **deux entités distinctes** à la consommation :
+
+| Entité | Prefab | Réseau | Côté | Rôle |
+|--------|--------|--------|------|------|
+| Sort | `wormlight_light_greater` | Non | Serveur | Durée, logique `Spell:OnUpdate`, Charlie prevention |
+| Visuel | `wormlight_light_fx_greater` | Oui | Serveur+Client | Composant `Light`, rayon affiché |
+
+La FX entity est créée **à l'intérieur** de `light_commonfn` : `inst.fx = SpawnPrefab(fxprefab)`. L'entité FX réseau est répliquée sur le client. Quand le sort se termine, `light_onremove` supprime `inst.fx` → la lumière disparaît côté client.
+
+### Durées vanilla réelles (vérifiées dans tuning.lua et wormlight.lua)
+
+```
+seg_time = 30
+TOTAL_DAY_TIME = seg_time * 16 = 480s  (= 1 jour complet)
+WORMLIGHT_DURATION = seg_time * 8 = 240s
+GREATER_DURATION_MULT = 4              (dans wormlight.lua)
+→ spell.duration vanilla glowberrymousse = 240 * 4 = 960s = 2 jours en jeu
+```
+
+`_lightmaxframe` (budget de frames pour la décroissance visuelle du rayon côté FX entity) est calculé depuis cette même constante à la création de l'entité FX, **indépendamment** du `spell.duration`. Modifier `spell.duration` après coup ne change pas `_lightmaxframe`.
+
+→ Pour aligner la décroissance visuelle sur 1 jour, écraser aussi `_lightmaxframe` dans `AddPrefabPostInit("wormlight_light_fx_greater", ...)` :
+```lua
+inst._lightmaxframe = math.floor(TUNING.TOTAL_DAY_TIME / GLOBAL.FRAMES + .5)
+```
+
+### `MakePreparedFood` — guard ismastersim, impact sur `AddPrefabPostInit`
+
+`preparedfoods.lua` contient `if not TheWorld.ismastersim then return inst end` avant `inst:AddComponent("edible")`. Tous les composants sont donc **serveur uniquement**.
+
+`AddPrefabPostInit` sur un plat cuit fire **des deux côtés** (serveur ET client). Côté client : `inst.components.edible = nil`. Guard obligatoire :
+
+```lua
+AddPrefabPostInit("glowberrymousse", function(inst)
+    if not inst.components.edible then return end  -- client side → bail
+    ...
+end)
+```
+
+### Ordre des events dans `eater.lua` — piège critique
+
+```lua
+-- eater.lua Eater:Eat()  (lignes 302 et 307)
+self.inst:PushEvent("oneat", { food = food })    -- ligne 302 ← AVANT
+food.components.edible:OnEaten(self.inst)         -- ligne 307 ← APRÈS
+```
+
+`"oneat"` fire **avant** `edible:OnEaten()`, donc avant que `oneaten` (qui spawne le wormlight et peuple `eater.wormlight`) s'exécute. Dans un listener `"oneat"`, `eater.wormlight` est encore `nil`.
+
+→ Si on a besoin d'accéder à `eater.wormlight` depuis un listener `"oneat"` : déférer avec `DoTaskInTime(0, fn)`.  
+→ Alternatif plus propre : wraper `edible.oneaten` directement (l'`orig` s'exécute en premier synchrone, puis notre code peut accéder à `eater.wormlight`).
+
+### `AddPrefabPostInit` ne fire pas pour certaines entités non-réseau
+
+`AddPrefabPostInit("wormlight_light_greater", fn)` ne se déclenche jamais (confirmé par prints : zéro output côté serveur), même lors d'un spawn serveur provoqué par la consommation. Les entités de type sort non-réseau créées en interne via `SpawnPrefab` à l'intérieur d'un autre prefab fn semblent emprunter un chemin de spawn différent. `wormlight_light_fx_greater` (réseau) n'a pas ce problème.
+
+→ Ne pas dépendre d'`AddPrefabPostInit` pour ce type d'entité non-réseau créée en interne.
+
+### Pattern : forcer la fin d'un sort wormlight après une durée custom
+
+**⚠️ Conclusion corrigée en session 11 — voir plus bas.** Ce qui suit décrit l'approche envisagée en session 10 quand on pensait `spell.duration` non fiable. En réalité `spell.duration` fonctionne très bien ; le vrai problème était que les tests utilisaient `c_skip`, qui ne fait pas avancer ce composant (cf. section "c_skip et LongUpdate" en fin de fichier). Cette section est gardée pour l'historique du diagnostic, mais **ne pas utiliser ce pattern** — la solution simple (modifier `spell.duration` directement dans le wrapper `oneaten`) suffit.
+
+Modifier `spell.duration` directement (qui dépend de `Spell:OnUpdate` tickant correctement) semblait non fiable pour ces entités. Pattern envisagé (non retenu au final) : `DoTaskInTime` sur l'entité **eater** appelant `spell:OnFinish()` directement — pattern vanilla lui-même (utilisé dans `light_ontarget` pour le cas mort du joueur) :
+
+```lua
+AddPrefabPostInit("glowberrymousse", function(inst)
+    if not inst.components.edible then return end
+
+    local orig_oneaten = inst.components.edible.oneaten
+    inst.components.edible.oneaten = function(item, eater)
+        if orig_oneaten then orig_oneaten(item, eater) end
+        -- cancel previous timer on re-eat
+        if eater._glowmousse_timer ~= nil then
+            eater._glowmousse_timer:Cancel()
+            eater._glowmousse_timer = nil
+        end
+        -- force spell to expire after 1 full day, for ANY eater
+        eater._glowmousse_timer = eater:DoTaskInTime(TUNING.TOTAL_DAY_TIME, function()
+            eater._glowmousse_timer = nil
+            if eater.wormlight ~= nil
+                and eater.wormlight.prefab == "wormlight_light_greater"
+                and eater.wormlight.components.spell ~= nil then
+                eater.wormlight.components.spell:OnFinish()
+            end
+        end)
+    end
+end)
+```
+
+**Pourquoi `prefab == "wormlight_light_greater"` dans le callback** : entre le repas et le timer, le joueur pourrait avoir mangé un wormlight ordinaire → `eater.wormlight` pointe vers une autre entité. Le check protège les lumières vanilla.
+
+**Principe architectural** : les effets d'un aliment appartiennent à l'**item** (`AddPrefabPostInit` sur le food prefab), pas au personnage (`AddPrefabPostInit("warly", ...)`). Un non-Warly qui mange la mousse en multi doit aussi bénéficier du comportement modifié.
+
+---
+
+## Session 11 — résolution de la durée wormlight + revue de code générale
+
+### `c_skip` et `LongUpdate` — pourquoi la durée semblait infinie en session 10
+
+`c_skip(num)` appelle `LongUpdate(TUNING.TOTAL_DAY_TIME * num)` (`consolecommands.lua`). Or `LongUpdate` (`update.lua`) n'avance **que** les composants enregistrés via `RegisterStaticComponentLongUpdate(classname, fn)` (hunger, growable, weather, etc.) — vérifié par grep : **`spell.lua` ne s'enregistre jamais dans cette liste**. `Spell:OnUpdate(dt)` est un `OnUpdate` classique (tick image par image), pas un `LongUpdate`.
+
+**Conséquence** : `c_skip` ne fait PAS avancer `spell.lifetime`. Un sort actif reste figé pendant tout le skip, comme mis en pause. C'est très probablement ce qui a produit le diagnostic "durée infinie" en session 10 : tester avec `c_skip(1)` après avoir mangé la mousse ne fait rien avancer côté sort, donnant l'impression que modifier `spell.duration` n'a aucun effet.
+
+**Leçon générale** : avant de tester une mécanique via `c_skip`, vérifier si le composant concerné s'enregistre en `LongUpdate` (`grep -rln "LongUpdate" Ressources/dst_scripts/components/`). Si non, `c_skip` ne le fera pas avancer — il faut soit attendre en temps réel, soit réduire temporairement la valeur testée pour un test rapide.
+
+### `spell.duration` fonctionne très bien — pattern final retenu
+
+Modifier `spell.duration` sur un sort déjà actif marche correctement (validé en jeu : valeur à 10 → extinction à 10s après le repas). Le pattern `DoTaskInTime` + `OnFinish()` forcé (section précédente) n'est **pas nécessaire**. Pattern final, sur l'item (pas sur Warly) :
+
+```lua
+AddPrefabPostInit("glowberrymousse", function(inst)
+    if not inst.components.edible then return end
+    inst.components.edible.hungervalue = TUNING.CALORIES_MED
+
+    local orig_oneaten = inst.components.edible.oneaten
+    inst.components.edible.oneaten = function(item, eater)
+        if orig_oneaten then orig_oneaten(item, eater) end
+        if eater.wormlight ~= nil and eater.wormlight.components.spell ~= nil then
+            eater.wormlight.components.spell.duration = TUNING.TOTAL_DAY_TIME
+        end
+    end
+end)
+```
+
+`eater.wormlight` est garanti non-nil dès que `orig_oneaten(item, eater)` a retourné : `create_light`/`StartSpell()` (dans `wormlight.lua`/`preparedfoods_warly.lua`) s'exécute de façon synchrone à l'intérieur de `orig_oneaten` — pas besoin de `DoTaskInTime` pour laisser le temps au spawn.
+
+### Décroissance visuelle du rayon — fenêtre fixe synchronisée, pas un pourcentage
+
+Le radius decay custom (`WormLightGreaterCustomUpdate`) calculait à l'origine `_lightmaxframe` depuis `TUNING.TOTAL_DAY_TIME` **en dur**, avec un seuil à 90% de cette valeur. Problème : dès que la durée réelle diverge de 480s (typiquement le bonus ×1.5 Warly de la tâche 12, → 720s), le rayon touche 0% à 480s alors que le sort continue jusqu'à 720s → la lumière disparaît visuellement ~240s avant la fin réelle de l'effet.
+
+**Solution retenue** : fenêtre de décroissance **fixe** (`WORMLIGHT_DECAY_SECONDS = 60`, en secondes réelles — indépendante de la durée totale), dont le point de départ (`decay_start`) est calculé côté serveur (`duration - 60`) et envoyé au client via une variable réseau dédiée sur l'entité FX :
+
+```lua
+-- Déclaré des DEUX côtés (avant tout `if ismastersim`), comme _lightframe/_lightdead vanilla :
+inst._warly_decayframe = GLOBAL.net_ushortint(inst.GUID, "warly_light_decayframe", "warlylightdecaydirty")
+```
+
+Le serveur l'alimente dans le wrapper `oneaten` (juste après avoir fixé `spell.duration`) :
+```lua
+local decay_start_seconds = math.max(0, duration - WORMLIGHT_DECAY_SECONDS)
+fx._warly_decayframe:set(math.floor(decay_start_seconds / GLOBAL.FRAMES + .5))
+```
+
+Le calcul de rayon compare alors `frame` (compteur d'écoulement réel, comme en vanilla) à `decay_start` reçu, plutôt qu'à un `_lightmaxframe` figé :
+```lua
+if frame < decay_start then
+    inst.Light:SetRadius(TUNING.WORMLIGHT_RADIUS)
+else
+    local progress = math.min(1, (frame - decay_start) / decay_frames)  -- decay_frames = fenêtre fixe en frames
+    inst.Light:SetRadius(TUNING.WORMLIGHT_RADIUS * (1 - progress))
+end
+```
+
+**Pourquoi une fenêtre fixe plutôt qu'un pourcentage** : avec un pourcentage (ex: derniers 10% de la durée), le bonus ×1.5 de Warly (tâche 12) allongerait aussi la fenêtre de fondu (72s au lieu de 48s) — pas forcément voulu. Une fenêtre fixe donne un fondu de longueur constante quelle que soit la durée totale, seul le point de départ change.
+
+**Piège dans la branche `_lightdead`** (mort du porteur) : elle doit pousser `frame` vers le point où la lumière est **totalement éteinte** (`decay_start + decay_frames`), pas vers `decay_start` (juste le début du fondu) — sinon la lumière ne s'éteint pas assez vite à la mort du joueur.
+
+### Nouveaux globals nécessitant `GLOBAL.` (complète la table de la Phase 4)
+
+| Global | Accès |
+|--------|-------|
+| `TheWorld` | `GLOBAL.TheWorld` — **pas exposé directement dans le sandbox**, même si de nombreux tutos/anciens blocs du fichier l'utilisaient sans préfixe (bug latent jamais déclenché car les prefabs concernés n'avaient jamais été spawnés). Toujours garder aussi le nil-guard : `if not GLOBAL.TheWorld or GLOBAL.TheWorld.ismastersim then return end` — le callback tourne aussi côté client. |
+| `WARLY_CONFIG` (ou tout global posé via `require(...)` dans un composant) | Le `require("warly_config")` fait depuis `warly_foodmemory.lua` ne peuple que le `_G` **serveur** (le composant n'existe jamais côté client). Pour que `modmain.lua` y accède des deux côtés, il faut un `GLOBAL.require("warly_config")` séparé en haut de `modmain.lua` (qui s'exécute sur les deux). Et même après ce require, toute référence doit passer par `GLOBAL.WARLY_CONFIG.xxx` — jamais `WARLY_CONFIG.xxx` nu depuis le sandbox mod. |
+
+### Règle Lua utile pour écrire des `test()` de recette : `==` est sûr avec `nil`, `<`/`>` ne le sont pas
+
+```lua
+tags.fruit == 2        -- OK même si tags.fruit est nil → false, pas d'erreur
+tags.fruit < 2          -- ERREUR si tags.fruit est nil ("attempt to compare nil with number")
+tags.fruit and tags.fruit < 2   -- pattern correct, garde obligatoire avant toute comparaison d'ordre
+```
+Tous les `test()` du fichier suivent déjà ce pattern correctement pour les comparaisons d'ordre — c'est le bon réflexe à garder pour toute nouvelle recette (tâche 11).
+
+### `boneshard` porte le tag `inedible=1` nativement
+
+`cooking.lua` : `AddIngredientValues({"boneshard"}, {inedible=1})`. Donc `tags.inedible` vaut déjà 2 avec seulement 2 boneshards, sans aucun filler. Utile à savoir avant de soupçonner un bug dans un test qui combine `tags.inedible` avec un ingrédient qui porte lui-même ce tag (cas de `bonesoup`, où le test est en fait correct).
+
+### `oneatenfn` dans une table `cooking.recipes[...]` custom : confirmé 100% mort
+
+Re-vérifié via grep sur les sources vanilla : `oneatenfn` n'est lu que par `preparedfoods.lua:123` (`inst.components.edible:SetOnEatenFn(data.oneatenfn)`), sur la table `require("preparedfoods_warly")` d'origine — jamais sur une table passée à `cooking.recipes[...]`. Si un futur plat a besoin d'un effet à la consommation, il faut systématiquement passer par `AddPrefabPostInit(prefab, ...)` + wrapper `edible.oneaten`, jamais par un champ `oneatenfn` dans la table recette locale (source de confusion : ça a l'air de marcher à la lecture, mais ce n'est jamais exécuté).

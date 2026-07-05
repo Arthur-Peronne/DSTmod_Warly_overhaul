@@ -1,5 +1,6 @@
 print("[Warly Overhaul] modmain.lua loaded")
 
+GLOBAL.require("warly_config")
 GLOBAL.WARLY_MEMORY_SIZE_OPTION = GetModConfigData("memory_size")
 GLOBAL.WARLY_CURRENT_CHEF = nil
 
@@ -85,22 +86,26 @@ AddPrefabPostInit("warly", function(inst)
                 end
             end
         end)
+
     end
 end)
 
-
 AddPrefabPostInit("portablespicer_item", function(inst)
-    if not TheWorld.ismastersim then return end
+    if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then return end
+    if inst.components.deployable ~= nil then
+        inst.components.deployable.restrictedtag = "nobody"
+    end
+end)
+
+AddPrefabPostInit("portableblender_item", function(inst)
+    if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then return end
     if inst.components.deployable ~= nil then
         inst.components.deployable.restrictedtag = "nobody"
     end
 end)
 
 AddPrefabPostInit("portableblender", function(inst)
-    if not TheWorld.ismastersim then return end
-    if inst.components.deployable ~= nil then
-        inst.components.deployable.restrictedtag = "nobody"
-    end
+    if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then return end
     if inst.components.prototyper ~= nil then
         inst.components.prototyper.restrictedtag = "nobody"
     end
@@ -153,13 +158,15 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             end
         end
 
-        local N = 2
+        local N = GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
         if mem_size_opt ~= nil and mem_size_opt ~= "default" then
             N = mem_size_opt
         elseif GLOBAL.TheWorld and GLOBAL.TheWorld.state then
             local cycles = GLOBAL.TheWorld.state.cycles
-            if cycles >= 70 then N = 4
-            elseif cycles >= 35 then N = 3 end
+            local t = GLOBAL.WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
+            local s = GLOBAL.WARLY_CONFIG.MEMORY_SIZES
+            if cycles >= t[2] then N = s[3]
+            elseif cycles >= t[1] then N = s[2] end
         end
 
         for i = 1, N do
@@ -348,14 +355,14 @@ local frogfishbowl = {
     weight     = 1,
     tags       = {"masterfood"},
     prefabs    = {"buff_moistureimmunity"},
-    oneatenfn  = function(inst, eater)
-        eater:AddDebuff("buff_moistureimmunity", "buff_moistureimmunity")
-        local buff = eater.components.debuffable
-            and eater.components.debuffable:GetDebuff("buff_moistureimmunity")
-        if buff ~= nil and buff.components.timer ~= nil then
-            buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
-        end
-    end,
+    -- oneatenfn  = function(inst, eater)
+    --     eater:AddDebuff("buff_moistureimmunity", "buff_moistureimmunity")
+    --     local buff = eater.components.debuffable
+    --         and eater.components.debuffable:GetDebuff("buff_moistureimmunity")
+    --     if buff ~= nil and buff.components.timer ~= nil then
+    --         buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+    --     end
+    -- end,
     cookbook_category = "portablecookpot",
 }
 
@@ -468,15 +475,15 @@ local voltgoatjelly = {
     weight     = 1,
     tags       = {"masterfood"},
     prefabs    = {"buff_electricattack"},
-    oneatenfn  = function(inst, eater)
-        -- Buff électrique avec durée 1 jour complet
-        eater:AddDebuff("buff_electricattack", "buff_electricattack")
-        local buff = eater.components.debuffable
-            and eater.components.debuffable:GetDebuff("buff_electricattack")
-        if buff ~= nil and buff.components.timer ~= nil then
-            buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
-        end
-    end,
+    -- oneatenfn  = function(inst, eater)
+    --     -- Buff électrique avec durée 1 jour complet
+    --     eater:AddDebuff("buff_electricattack", "buff_electricattack")
+    --     local buff = eater.components.debuffable
+    --         and eater.components.debuffable:GetDebuff("buff_electricattack")
+    --     if buff ~= nil and buff.components.timer ~= nil then
+    --         buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+    --     end
+    -- end,
     cookbook_category = "portablecookpot",
 }
 
@@ -497,3 +504,88 @@ end)
 
 cooking.recipes["cookpot"]["voltgoatjelly"]        = voltgoatjelly
 cooking.recipes["portablecookpot"]["voltgoatjelly"] = voltgoatjelly
+
+local WORMLIGHT_DECAY_SECONDS = 60
+
+-- glowberrymousse (glowberry mousse)
+local glowberrymousse = {
+    name = "glowberrymousse",
+    test = warly_only(function(cooker, names, tags)
+        return (names.wormlight or (names.wormlight_lesser and names.wormlight_lesser >= 2))
+            and tags.fruit and tags.fruit >= 2
+            and not tags.meat
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = TUNING.HEALING_SMALL,
+    hunger = TUNING.CALORIES_MED,
+    sanity = TUNING.SANITY_SMALL,
+    perishtime = TUNING.PERISH_FASTISH,
+    cooktime = 1,
+    weight = 1,
+    prefabs = {"wormlight_light_greater"},
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["glowberrymousse"] = glowberrymousse
+cooking.recipes["portablecookpot"]["glowberrymousse"] = glowberrymousse
+
+AddPrefabPostInit("glowberrymousse", function(inst)
+    if not inst.components.edible then return end
+    inst.components.edible.hungervalue = TUNING.CALORIES_MED
+
+    local orig_oneaten = inst.components.edible.oneaten
+    inst.components.edible.oneaten = function(item, eater)
+        if orig_oneaten then orig_oneaten(item, eater) end
+        if eater.wormlight ~= nil and eater.wormlight.components.spell ~= nil then
+            local duration = TUNING.TOTAL_DAY_TIME
+            eater.wormlight.components.spell.duration = duration
+
+            local fx = eater.wormlight.fx
+            if fx ~= nil and fx._warly_decayframe ~= nil then
+                local decay_start_seconds = math.max(0, duration - WORMLIGHT_DECAY_SECONDS)
+                fx._warly_decayframe:set(math.floor(decay_start_seconds / GLOBAL.FRAMES + .5))
+            end
+        end
+    end
+end)
+
+local function WormLightGreaterCustomUpdate(inst, dframes)
+    local decay_frames = math.floor(WORMLIGHT_DECAY_SECONDS / GLOBAL.FRAMES + .5)
+    local decay_start = inst._warly_decayframe:value()
+
+    local frame
+    if inst._lightdead:value() then
+        frame = math.ceil(inst._lightframe:value() * .9 + (decay_start + decay_frames) * .1)
+    else
+        frame = inst._lightframe:value() + (dframes or 0)
+    end
+    inst._lightframe:set_local(frame)
+
+    if frame < decay_start then
+        inst.Light:SetRadius(TUNING.WORMLIGHT_RADIUS)
+    else
+        local progress = math.min(1, (frame - decay_start) / decay_frames)
+        inst.Light:SetRadius(TUNING.WORMLIGHT_RADIUS * (1 - progress))
+        if progress >= 1 and inst._lighttask ~= nil then
+            inst._lighttask:Cancel()
+            inst._lighttask = nil
+        end
+    end
+end
+
+AddPrefabPostInit("wormlight_light_fx_greater", function(inst)
+    inst._warly_decayframe = GLOBAL.net_ushortint(inst.GUID, "warly_light_decayframe", "warlylightdecaydirty")
+
+    if not GLOBAL.TheWorld or GLOBAL.TheWorld.ismastersim then return end
+
+    inst:ListenForEvent("lightdirty", function()
+        if inst._lighttask ~= nil then
+            inst._lighttask:Cancel()
+            inst._lighttask = nil
+        end
+        inst._lighttask = inst:DoPeriodicTask(GLOBAL.FRAMES, WormLightGreaterCustomUpdate, nil, 1)
+        WormLightGreaterCustomUpdate(inst, 0)
+    end)
+end)

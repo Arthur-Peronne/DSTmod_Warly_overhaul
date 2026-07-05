@@ -35,6 +35,6 @@ WARLY_CONFIG = {
         -- Bonus dishes (combat)
         "spikysalad",         -- new
         "roastedvegetables",  -- new
-        "voltgoatchaudfroid", -- modified
+        "voltgoatjelly", -- modified
     },
 }

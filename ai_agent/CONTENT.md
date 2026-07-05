@@ -29,7 +29,8 @@ Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N 
 **Malus :**
 - Multiplicateurs fixes et configurables indépendamment dans les options du mod
 - 4 occurrences = 0% → **Warly refuse de manger le plat** (refus dur, sans seuil d'urgence, même en cas de famine — intentionnel)
-- Le malus s'applique à : faim, santé, sanité, et durée des buffs (réduction de la durée, pas de l'intensité)
+- Le malus s'applique à : faim, santé, sanité
+- ~~Durée des buffs~~ : abandonné (décision session 11) — demanderait de threader le multiplicateur mémoire dans chaque plat à effet individuellement (chacun avec son propre mécanisme : `timer:SetTimeLeft`, `temperatureduration`, `spell.duration`...), en interaction avec le futur bonus ×1.5 Warly (tâche 12). Complexité jugée disproportionnée par rapport au bénéfice.
 
 **Multiplicateurs effectifs (valeurs par défaut, configurables) :**
 
@@ -80,7 +81,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 |-----------------------|------------------------------------------------|-------------|-------|-----|------|--------|
 | Moqueca               | 1 fish value + 1 onion + 1 tomato              | Non-edible  | Meat  | +60 | +90  | +33    |
 | Salted caramel crepes | 1 dairy + 1 honey + 0.5 fruit value + 1 salt   | Non-edible  | Veggie| +50 | +50  | +50    |
-| Bone bouillon         | 2 bone shards + 1 onion                        | Non-edible  | All   | +32 | +150 | +5     |
+| Bone bouillon         | 2 bone shards + 1 onion                        | Non-edible  | Meat  | +32 | +150 | +5     |
 | Scary parmentier      | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
 | Monster tartare       | 2 monster meats                                | Non-edible  | Meat  | -20 | +75  | -20    |
 
@@ -93,7 +94,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Spicy burger       | 2 peppers + 1 meat value          | Non-edible | Meat  | +3  | +37.5 | +10    | +40°C               | 1 jour |
 | Asparagazpacho     | 2 asparagus + 2 ices              | Non-edible | Veggie| +3  | +25   | +10    | -40°C               | 1 jour |
 | Fish cordon bleu   | 2 frog legs + 1 fish value        | Non-edible | Meat  | +20 | +37.5 | -10    | Wetness immunity    | 1 jour |
-| Glowberry mousse   | 1 glowberry value + 1 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
+| Glowberry mousse   | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
 
 ---
 
@@ -101,7 +102,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 | Plat        | Ingrédients                        | Exclusions | Type | HP | Faim | Sanité | Effet                     | Durée |
 |-------------|------------------------------------|------------|------|----|------|--------|---------------------------|-------|
-| Grim galette| 2 nightmare fuels + 1 vegetable value | /       | All  | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
+| Grim galette| 2 nightmare fuels + 1 vegetable value | /       | Veggie | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
 
 ---
 

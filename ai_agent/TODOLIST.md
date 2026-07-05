@@ -74,13 +74,13 @@
 
 ## Phase 4 — Plats exclusifs
 
-- [ ] **10. Modifier les plats vanilla existants** (via override dans modmain)
+- [x] **10. Modifier les plats vanilla existants** (via override dans modmain)
   - [x] Implémenter la restriction "cuisinables par Warly uniquement" sur tous les plats exclusifs (tâches 9 et 10)
   - [x] `moqueca` — ajuster recette et stats
   - [x] `monstertartare` — hunger 62.5 → 75 (via `AddPrefabPostInit`)
-  - [ ] `glowberrymousse` — ajuster ingrédients (1 glowberry value + 1 fruit value), garder le `SpawnPrefab("wormlight_light_greater")` vanilla
-    - Décroissance lumière custom : 0–90% durée → rayon constant 100%, 90–100% durée → décroissance linéaire 100%→0%
-    - Implémentation : `AddPrefabPostInit("wormlight_light_fx_greater", ...)` côté client (le rayon est géré client-side dans `OnUpdateLight`)
+  - [x] `glowberrymousse` — recette vanilla **conservée telle quelle** (1 wormlight ou 2 wormlight_lesser + 2 fruit value) — décision prise en session 11, la mention "1 glowberry value" de CONTENT.md venait d'une confusion : "glow berry" n'est que le nom d'affichage du plat, pas un ingrédient existant en jeu (corrigé dans CONTENT.md)
+    - [x] Durée du sort (`wormlight_light_greater`) corrigée à `TUNING.TOTAL_DAY_TIME` (1 jour, au lieu de 2 jours vanilla) — voir TECHNICAL.md "wormlight, saison 2"
+    - [x] Décroissance lumière custom : fenêtre fixe de 60s avant extinction (indépendante de la durée totale, synchronisée serveur→client via `net_ushortint`) — voir TECHNICAL.md pour le détail et pourquoi une fenêtre fixe plutôt qu'un pourcentage
   - [x] `bonesoup` → bone bouillon — stats identiques vanilla, warly_only + cookpot
   - [x] `nightmarepie` → grim galette — recette : 2 nightmare fuels + `tags.veggie >= 1` (plus de potato/onion requis), HP 1 → 5 (via `AddPrefabPostInit`)
   - [x] `frogfishbowl` → fish cordon bleu — priority 35 (> surfnturf 30), durée `buff_moistureimmunity` day_time → TOTAL_DAY_TIME (via `AddPrefabPostInit` + `edible.oneaten` wrapper + `debuffable:GetDebuff` + `timer:SetTimeLeft`)
