@@ -410,3 +410,42 @@ Abandonner `spell.duration` complètement. Wrapper `edible.oneaten` dans `AddPre
 **Phase 4 — Étape 10** : il ne reste que l'ajustement des ingrédients de `glowberrymousse` (1 glowberry value + 1 fruit value, au lieu de la recette vanilla wormlight/wormlight_lesser + 2 fruits) pour clore complètement cette tâche.
 
 Ensuite : **Étape 11** (créer les 7 nouveaux plats), **Étape 12** (bonus +15 faim / ×1.5 durée — le mécanisme de synchronisation de durée posé cette session pour la mousse sera directement réutile ici), **Étape 13** (toggle plats mangeables par tous).
+
+---
+
+## Session 12 — 2026-12-06
+
+### Ce qui a été fait
+
+**Étape 11 — premier plat entièrement nouveau : Spicy Burger (prototype fonctionnel)**
+
+- Prefab créé from scratch dans `scripts/prefabs/warly_dishes.lua` (nouveau fichier, déclaré via `PrefabFiles = {"warly_dishes"}` en haut de `modmain.lua`) plutôt que de modifier un plat vanilla existant — premier cas de ce type dans le mod.
+- Recette : `warly_only`, enregistrée dans `cooking.recipes["cookpot"]["spicyburger"]` + `["portablecookpot"]`, test = 2 pepper + viande, stats `CALORIES_LARGE`/`SANITY_SMALL`, buff chaud (`temperaturedelta = HOT_FOOD_BONUS_TEMP` sur `TOTAL_DAY_TIME`).
+- Apparence empruntée en placeholder : build `cook_pot_food` (celui de DST) + `OverrideSymbol("swap_food", "cook_pot_food", "monstertartare")` + `overridesymbolname = "monstertartare"` dans la recette (détail dans TECHNICAL.md).
+- Icône d'inventaire finale (pas un placeholder) : `Asset("INV_IMAGE", "spicyburger")` + fichiers `images/inventoryimages/spicyburger.tex`/`.xml`, déjà en place et vérifiés présents à la reprise de session — provenant d'un PNG 64×64 du wiki (Hamlet "Steamed Ham Sandwich"), converti par l'utilisateur.
+
+**Bugs rencontrés et corrigés durant les tests :**
+
+1. Aucune icône à la sortie de la marmite → champ `overridesymbolname` manquant dans la table recette (`SetProductSymbol` lit `recipe.overridesymbolname or product`, et `"spicyburger"` n'existe pas comme symbole dans le build `cook_pot_food`).
+2. Rien dans l'inventaire après récolte ("Can't find prefab spicyburger" en log serveur) → `scripts/prefabs/warly_dishes.lua` était un fichier de **0 octets** malgré sa déclaration correcte dans `PrefabFiles` — le contenu n'avait en fait jamais été réellement collé dans le fichier.
+3. Icône absente dans l'historique des plats mangés (widget HUD) pour ce plat → le widget supposait `nom du prefab == nom du fichier icône`, ignorant l'icône empruntée → corrigé via une nouvelle table `ICON_OVERRIDES` dans `warly_config.lua`, lue par `RefreshIcons()` (désormais inutile pour spicyburger depuis l'ajout de la vraie icône, mais gardée pour les futurs plats qui emprunteraient une icône en attendant la leur).
+4. (Non-bug, clarifié avec l'utilisateur) Le buff +40°C ne produit **aucune icône de buff dédiée** par design vanilla — c'est un modificateur de taux passif (`temperature.lua`, `bellytemperaturedelta`), pas un `AddDebuff`. Confirmé par un commentaire vanilla explicite ("Recently eaten temperatured food is inherently equipped heat/cold").
+
+**Recherche sur l'apparence "tenue en main" (non résolue, reportée) :**
+
+- Lu le tutoriel du forum Klei sur la création de plats custom (lien dans `CLAUDE.md`) pour comprendre pourquoi un build animé séparé est en général nécessaire.
+- Confirmé : impossible de réutiliser tel quel le `cook_pot_food.zip` de Hamlet (DLC0003) — son `build.bin` contient le **même nom de build interne** `"cook_pot_food"` que celui de DST (vérifié par simple `strings` sur le binaire).
+- Modifier directement le zip DST partagé a aussi été écarté : `mods.lua` (`LoadMods`) préfixe `package.assetpath` par mod dans l'ordre de chargement → si un autre mod touche le même chemin relatif (`anim/cook_pot_food.zip`), le dernier mod chargé gagne silencieusement pour **tous** les mods → risque réel de compatibilité.
+- **Décision retenue** : construire un build séparé avec un nom interne unique (ex. `"warly_dishes_food"`) via `ktools` (`krane` + `ktech`, https://github.com/nsimplex/ktools) — reporté à une prochaine session. Détail complet dans `TECHNICAL.md`.
+
+### État à la pause
+
+- Spicy Burger est **fonctionnellement complet** (recette, cuisson, récolte, inventaire avec sa vraie icône, consommation, stats, buff, HUD) — seule l'apparence "tenue en main" reste un placeholder emprunté.
+- Rien n'a été commit depuis la session 11 (`modmain.lua`, `scripts/warly_config.lua` modifiés ; `scripts/prefabs/warly_dishes.lua` et `images/` nouveaux) — commit laissé à l'utilisateur.
+- L'utilisateur reprend le mod après une pause de plusieurs mois et veut d'abord faire une session de **tests de régression sur l'ensemble du mod** (beaucoup de choses pourraient être cassées) avant de continuer la création de plats — prévu dans une autre conversation.
+
+### Prochaine étape
+
+1. Tests de régression généraux (mémoire alimentaire, HUD, les 7 plats modifiés, spicy burger) pour vérifier ce qui fonctionne encore après la pause.
+2. Si besoin : build animé custom via `ktools` pour la vraie apparence du spicy burger (voir TECHNICAL.md).
+3. Puis les 6 plats restants de l'Étape 11.

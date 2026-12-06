@@ -714,3 +714,41 @@ Tous les `test()` du fichier suivent déjà ce pattern correctement pour les com
 ### `oneatenfn` dans une table `cooking.recipes[...]` custom : confirmé 100% mort
 
 Re-vérifié via grep sur les sources vanilla : `oneatenfn` n'est lu que par `preparedfoods.lua:123` (`inst.components.edible:SetOnEatenFn(data.oneatenfn)`), sur la table `require("preparedfoods_warly")` d'origine — jamais sur une table passée à `cooking.recipes[...]`. Si un futur plat a besoin d'un effet à la consommation, il faut systématiquement passer par `AddPrefabPostInit(prefab, ...)` + wrapper `edible.oneaten`, jamais par un champ `oneatenfn` dans la table recette locale (source de confusion : ça a l'air de marcher à la lecture, mais ce n'est jamais exécuté).
+
+---
+
+## Session 12 — apparence des plats 100% custom (build animé) et collisions de mods
+
+Contexte : premier plat du mod qui n'est **pas** une modification d'un plat vanilla existant (`spicyburger`, Étape 11). Un plat vraiment nouveau pose un problème que les plats vanilla modifiés n'avaient pas : il n'a pas d'icône de cuisson/d'apparence "tenue en main" fournie par DST.
+
+### `overridesymbolname` — pourquoi l'icône de marmite peut manquer
+
+`cookpot.lua` (`SetProductSymbol`) décide quel symbole afficher sur l'anim pendant la cuisson :
+```lua
+local symbol = recipe.overridesymbolname or product
+local build = recipe.overridebuild or overridebuild or "cook_pot_food"
+```
+Un plat qui réutilise le build `cook_pot_food` de DST (comme `spicyburger`, temporairement calqué sur `monstertartare`) doit fournir explicitement `overridesymbolname = "monstertartare"` dans la table recette — sinon le moteur cherche un symbole nommé `"spicyburger"`, qui n'existe pas dans ce build, et n'affiche rien.
+
+### Icône d'inventaire vs apparence "tenue en main" — deux mécanismes séparés
+
+| Aspect | Mécanisme | Risque de collision |
+|---|---|---|
+| Icône d'inventaire (slot) | `Asset("INV_IMAGE", name)` + `images/inventoryimages/<name>.tex`/`.xml` — fichier dédié au mod | Aucun — chemin propre au mod |
+| Apparence "tenue en main" / dans la marmite | `AnimState:SetBuild(...)` + `OverrideSymbol(...)` sur un **build animé partagé** (`.zip` contenant `anim.bin` + `atlas-0.tex` + `build.bin`) | Réel — build potentiellement partagé entre mods et/ou DST |
+
+L'icône d'inventaire est donc toujours sûre à ajouter dès qu'un plat existe ; c'est l'apparence du build animé qui demande de la prudence.
+
+### Collision de build animé — vérifiée concrètement
+
+Un build Klei compilé encode son **nom interne** dans `build.bin`, indépendamment du nom du fichier `.zip` ou de son dossier. Confirmé par simple inspection texte (`strings -n 4 build.bin`, sans outil spécialisé) : le `cook_pot_food.zip` de Hamlet (DLC0003) contient le même nom de build interne `"cook_pot_food"` que celui de DST — impossible de le charger "à la place" sans collision de nom.
+
+Modifier/étendre directement le `cook_pot_food.zip` de DST a aussi été écarté comme option : `mods.lua` (fonction `LoadMods`) préfixe `package.assetpath` avec le dossier de chaque mod activé, **dans l'ordre de chargement**. Si deux mods fournissent un fichier au même chemin relatif (`anim/cook_pot_food.zip`), c'est systématiquement le **dernier mod chargé** qui gagne pour tout le monde (y compris pour DST lui-même et pour les autres mods qui comptent sur l'original) — un vrai risque de compatibilité, pas seulement théorique.
+
+### Décision retenue : build séparé, nom interne unique
+
+Pour donner une vraie apparence "tenue en main" à un plat 100% custom sans ces risques : construire un **build animé séparé avec un nom interne unique** (ex. `"warly_dishes_food"`), via `ktools` (https://github.com/nsimplex/ktools) :
+- `krane` : décompile/recompile `anim.bin`/`build.bin` (texte ↔ binaire)
+- `ktech` : convertit entre `.tex` (format texture Klei) et `.png`
+
+Pattern suivi du tutoriel Klei forum référencé dans `CLAUDE.md`. `ktools` n'est pas encore installé — reporté à une prochaine session.

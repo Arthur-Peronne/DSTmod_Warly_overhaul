@@ -9,6 +9,9 @@ GLOBAL.WARLY_MULTIPLIERS_OPTION = {
     GetModConfigData("multiplier_4"),
 }
 GLOBAL.WARLY_CURRENT_CHEF = nil
+PrefabFiles = {
+    "warly_dishes",
+}
 
 local _require = GLOBAL.require
 
@@ -190,12 +193,19 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             -- Icône du plat (entre fond et contour)
             local prefab = queue[#queue + 1 - i]
             if prefab then
-                local atlas = GLOBAL.GetInventoryItemAtlas(prefab .. ".tex")
+                local icon_name = (GLOBAL.WARLY_CONFIG.ICON_OVERRIDES and GLOBAL.WARLY_CONFIG.ICON_OVERRIDES[prefab]) or prefab
+                local atlas = GLOBAL.GetInventoryItemAtlas(icon_name .. ".tex")
                 if atlas then
-                    local icon = slot:AddChild(Image(atlas, prefab .. ".tex"))
+                    local icon = slot:AddChild(Image(atlas, icon_name .. ".tex"))
                     icon:SetScale(ICON_SCALE, ICON_SCALE, 1)
                     icon:SetPosition(0, 1, 0)
                 end
+                -- local atlas = GLOBAL.GetInventoryItemAtlas(prefab .. ".tex")
+                -- if atlas then
+                --     local icon = slot:AddChild(Image(atlas, prefab .. ".tex"))
+                --     icon:SetScale(ICON_SCALE, ICON_SCALE, 1)
+                --     icon:SetPosition(0, 1, 0)
+                -- end
             end
 
             -- Contour doré (au premier plan, par-dessus l'icône)
@@ -595,3 +605,26 @@ AddPrefabPostInit("wormlight_light_fx_greater", function(inst)
         WormLightGreaterCustomUpdate(inst, 0)
     end)
 end)
+
+local spicyburger = {
+    name = "spicyburger",
+    overridesymbolname = "monstertartare",  -- icône empruntée dans la marmite pendant la cuisson
+    test = warly_only(function(cooker, names, tags)
+        local pepper_count = (names.pepper or 0) + (names.pepper_cooked or 0)
+        return pepper_count >= 2
+            and tags.meat and tags.meat >= 1
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.MEAT,
+    health = TUNING.HEALING_SMALL,
+    hunger = TUNING.CALORIES_LARGE,
+    sanity = TUNING.SANITY_SMALL,
+    perishtime = TUNING.PERISH_FASTISH,
+    cooktime = 1,
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["spicyburger"] = spicyburger
+cooking.recipes["portablecookpot"]["spicyburger"] = spicyburger
