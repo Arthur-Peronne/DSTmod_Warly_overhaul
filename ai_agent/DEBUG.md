@@ -67,6 +67,7 @@ ThePlayer.components.sanity:SetPercent(1)
 -- Donner N exemplaires d'un item
 c_give("moqueca", 10)
 c_give("bonesoup", 5)
+c_give("leafymeatburger", 20)
 -- etc. — utiliser le prefab name (nom vanilla)
 ```
 
