@@ -2,10 +2,17 @@
 
 ## 0. Fichiers de log DST
 
+Sur Linux:
 ```
 ~/.klei/DoNotStarveTogether/client_log.txt       ← log client (widget, HUD, erreurs Lua client)
 ~/.klei/DoNotStarveTogether/master_server_log.txt ← log serveur (composants, gameplay, spawns)
 ~/.klei/DoNotStarveTogether/caves_server_log.txt  ← log grottes (rarement utile)
+```
+Sur MacOS:
+```
+~/Users/arthurperonne/Documents/Klei/DoNotStarveTogether/client_log.txt       ← log client (widget, HUD, erreurs Lua client)
+~/Users/arthurperonne/Documents/Klei/DoNotStarveTogether/master_server_log.txt ← log serveur (composants, gameplay, spawns)
+~/Users/arthurperonne/Documents/Klei/DoNotStarveTogether/caves_server_log.txt  ← log grottes (rarement utile)
 ```
 
 Les timestamps sont indépendants entre client et serveur (ils redémarrent à 0 pour chaque processus). Pour chercher les erreurs :
@@ -27,6 +34,7 @@ sync-warly
 
 Puis en jeu : `Ctrl+L` pour recharger le monde, ou relancer la session.
 
+Sur Linux:
 > **Rappel alias** (défini dans `~/.bashrc`) :
 > ```bash
 > alias sync-warly='rsync -av --exclude=".*" --exclude=".git" --exclude=".gitignore" \
@@ -34,7 +42,14 @@ Puis en jeu : `Ctrl+L` pour recharger le monde, ou relancer la session.
 >   /home/arthur/Code/DSTmod_Warly/ \
 >   "/home/arthur/.steam/steam/steamapps/common/Don't Starve Together/mods/WARLY_Overhaul/"'
 > ```
-
+Sur MacOS:
+> **Rappel alias** (défini dans `~/.zshrc`) :
+> ```bash
+> alias sync-warly='rsync -av --exclude=".*" --exclude=".git" --exclude=".gitignore" \
+>   --exclude="Ressources" --exclude="ai_agent" --exclude="CLAUDE.md" \
+>   /Users/arthurperonne/Documents/Perso_Arthur/code_perso/DSTmod_Warly_overhaul \
+>   "/Users/arthurperonne/Library/Application Support/Steam/steamapps/common/Don't Starve Together/dontstarve_steam.app/Contents/mods/WARLY_Overhaul/"'
+> ```
 ---
 
 ## 2. Console en jeu
