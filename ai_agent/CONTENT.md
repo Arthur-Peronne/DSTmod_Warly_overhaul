@@ -5,7 +5,7 @@
 | Stat    | Valeur |
 |---------|--------|
 | Santé   | 150    |
-| Faim    | 200    |
+| Faim    | 200    | (baissée depuis 250)
 | Sanité  | 150    |
 
 ---
@@ -30,7 +30,6 @@ Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N 
 - Multiplicateurs fixes et configurables indépendamment dans les options du mod
 - 4 occurrences = 0% → **Warly refuse de manger le plat** (refus dur, sans seuil d'urgence, même en cas de famine — intentionnel)
 - Le malus s'applique à : faim, santé, sanité
-- ~~Durée des buffs~~ : abandonné (décision session 11) — demanderait de threader le multiplicateur mémoire dans chaque plat à effet individuellement (chacun avec son propre mécanisme : `timer:SetTimeLeft`, `temperatureduration`, `spell.duration`...), en interaction avec le futur bonus ×1.5 Warly (tâche 12). Complexité jugée disproportionnée par rapport au bénéfice.
 
 **Multiplicateurs effectifs (valeurs par défaut, configurables) :**
 
@@ -52,18 +51,20 @@ Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N 
 
 **Portable Crock Pot**
 - Coût de craft : 3 marbles / 6 coals / 6 twigs
-- Vitesse de cuisson : 60% de la durée vanilla (plus rapide)
+- Vitesse de cuisson : 70% de la durée vanilla (plus rapide)
 - Utilisable par tous pour cuisiner les recettes normales
 - Les recettes exclusives Warly sont cuisinables sur n'importe quel crock pot (pas uniquement le portable)
 - Construction / assemblage / démontage : uniquement par Warly
 
 **Chef Pouch**
 - Coût de craft : 1 bunny puff / 4 grass / 4 twigs
-- 8 slots, multiplicateur de spoilage 0.6
+- 8 slots, multiplicateur de spoilage 0.5
 - Construction et Équipable uniquement par Warly (check tag standard DST)
 
 ### 2. Objet de départ
-- Portable Crock Pot uniquement (plus de potatoes / garlic)
+
+- Portable Crock Pot uniquement et citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
+- Chef pouch (en option)
 
 ### 3. Plats exclusifs (15 plats)
 
@@ -125,11 +126,18 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 ---
 
-### 4. Effets spéciaux des plats exclusifs pour Warly
+### 4. Autres pouvoirs
+
+#### A — Effets spéciaux des plats exclusifs pour Warly
 
 - **Durée des effets x1.5** pour Warly uniquement (s'applique aux Status éléments et Bonus dishes)
 - **Plat préféré** : chaque plat exclusif donne +15 faim bonus à la consommation
 - Ces deux bonus sont **cumulatifs avec le système de mémoire** (ils s'appliquent avant le malus)
+
+#### B — Duplication des produits du crockpot
+
+- **Chances de duplication** d'un plat cuisiné au crockpot, après l'avoir cuisiné N fois (N vaut 50 par défaut): 70% 1 plat (normal), 16% 2 plats, 9% 3 plats, 4% 4 plats, 1% 5 plats (soit une espérance mathématique de 1,5 plats)
+- La croissance des chances de duplication est linéaire au fil de l'accumulation de l'expérience sur ce plat (ex: après 25 meatballs, on a 8% d'avoir 2 plats, 4,5% d'avoir 3 plats etc.)
 
 ---
 
@@ -145,22 +153,10 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Portable seasoning station |
 | Assaisonnements : garlic powder, honey crystals, chili flakes, seasoning salt |
 
+
 ---
 
 ## Options du mod
-
-### Position verticale du HUD mémoire (`hud_y_offset`)
-Décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
-Options : 80 / 100 / 116 (défaut) / 140 / 160 / 200.
-
-### Plats mangeables par tous (toggle ON/OFF)
-Permet à Wigfrid de manger les plats Veggie et à Wurt de manger les plats Meat/Fish.
-Les restrictions "Non-edible" (ingrédients) ne sont pas affectées par ce toggle.
-
-### Durée des effets  (toggle ON/OFF)
-Modifie le bonus de durée x1.5 sur les buffs des plats exclusifs pour Warly.
-Valeur par défaut : 1.5.
-Options: 1.0, 1.5, 2.0
 
 ### Taille de la mémoire alimentaire (4 valeurs configurables)
 Si default, on continue comme le mod habituel (2 au départ, puis 3 jour 36, puis 4 jour 71). Sinon, valeur fixe tout au long du jeu.
@@ -171,8 +167,25 @@ Chaque multiplicateur (1re, 2e, 3e, 4e occurrence) est réglable indépendamment
 Valeurs par défaut : 0.75 / 0.50 / 0.25 / 0.00.
 Options: 0.00, 0.05, 0.10, 0.15, ......, 0.95, 1.00 pour chacune des 4 valeurs 
 
+### Position verticale du HUD mémoire (`hud_y_offset`)
+Décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
+Options : 80 / 100 / 116 (défaut) / 140 / 160 / 200.
+
+### Durée des effets pour Warly (toggle ON/OFF)
+Modifie le bonus de durée x1.5 sur les buffs des plats exclusifs pour Warly.
+Valeur par défaut : 1.5.
+Options: 1.0, 1.5, 2.0
+
+### Plats mangeables par tous (toggle ON/OFF)
+Permet à Wigfrid de manger les plats Veggie et à Wurt de manger les plats Meat/Fish.
+Les restrictions "Non-edible" (ingrédients) ne sont pas affectées par ce toggle.
+
 ### Chef Pouch au départ (toggle ON/OFF)
 Par defaut OFF 
+
+### Nombre de plats nécessaires pour maximiser les chances de duplication de plat
+Valeur par défaut : 50
+Options: 10, 20, default, 100, OFF
 
 ---
 

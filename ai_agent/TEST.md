@@ -12,7 +12,6 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Taux de décroissance de la faim = normal (Wilson), pas le +20% vanilla de Warly
 - [x] Sanité max = 150
 - [x] Inventaire de départ vide (pas de potato/garlic)
--> BUG : Pas de portable crockpot!!
 - [ ] Pas de fast fire-cooking (tag `expertchef` absent — cuire un feu normalement, comparer le temps à un autre personnage)
 -> REMARQUE : le test me semble peu convaincant
 - [x] Pas de craft de seasoning station / grinding mill / spice pack disponible dans le crafting menu
@@ -34,8 +33,6 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 
 ### Taille de la file (N) dynamique
 - [x] Début de partie (< jour 35) → N = 2
-- [ ] `c_announce(tostring(TheWorld.state.cycles))` pour vérifier le jour courant
--> REMARQUE : ça sert à quoi ?
 - [x] Avancer à jour ≥ 35 (`TheWorld.state.cycles = 35` en console) → N passe à 3 (vérifier via le HUD, section 3)
 - [x] Avancer à jour ≥ 70 → N passe à 4
 - [x] Avec l'option "Food Memory Size" fixée (2/3/4 au lieu de "Default") → N reste fixe peu importe le jour
@@ -70,8 +67,6 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Slot vide (fond neutre, pas de rouge/jauge "vide") quand aucun plat à cet emplacement
 - [x] Mise à jour immédiate du widget après chaque repas (pas de plantage serveur au moment de manger)
 - [x] Changement de N (passage jour 35 ou 70, ou via `TheWorld.state.cycles =`) → le widget se redimensionne correctement (ajout/suppression de slots)
-- [ ] Mode fantôme (mort) → le widget se cache
--> BUG? Les derniers plats mangés ne sont plus affichés, mais sont rechargés à la résurrection. Ca ne pose pas de problème selon mo.
 - [x] Ressusciter → le widget réapparaît
 - [x] Compatibilité **Combined Status** (si installé) : position stable et correcte, avec et sans effet mouillé (wetness)
 - [x] Sans Combined Status : position stable, avec et sans effet mouillé

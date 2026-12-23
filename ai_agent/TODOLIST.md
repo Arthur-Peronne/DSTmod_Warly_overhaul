@@ -102,26 +102,64 @@
 
 - [ ] **13. Toggle plats mangeables par tous**
   - [ ] Retirer la restriction Wigfrid/Wurt sur les plats Veggie/Meat
+
 ---
 
-## Phase 5 — Items spéciaux
+## Phase 5 — Items spéciaux et départ
 
 - [ ] **14. Chef Pouch**
-  - [ ] Container 8 slots, spoilage x0.6, équipable uniquement par Warly
-  - [ ] Option Chef Pouch en objet de départ
+  - [ ] Container 8 slots, spoilage x0.5, équipable uniquement par Warly
 
 - [ ] **15. Portable Crock Pot**
   - [ ] Vérifier ce que vanilla fournit déjà (`portablecookpot_item`)
-  - [ ] Ajuster coût (3 marbles / 6 coals / 6 twigs) et cook duration (60%)
+  - [ ] Ajuster coût (3 marbles / 6 coals / 6 twigs) et cook duration (70%)
+  - [ ] Portable cookpot : ouvrir + cuisiner les recettes normales ouverts à tous (recettes exclusives Warly toujours bloquées via `warly_only`)
+    - Craft, pose (deploy) et démontage (dismantle) restent réservés à Warly (`masterchef`)
+    - Piste : retirer le tag `mastercookware` du prefab `portablecookpot` (débloque RUMMAGE/STORE dans `actions.lua` et COOK dans `componentactions.lua` stewer), puis re-bloquer le démontage via `inst.candismantle = function(inst, doer) return doer:HasTag("masterchef") end` (vérifié par `componentactions.lua` portablestructure). Craft (`builder_tag`) et pose (`deployable.restrictedtag`) ne dépendent pas de ce tag → inchangés
+  
+- [ ] **16. Objects de départ**
+  - [ ] Mettre citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
   - [ ] Remettre dans les items de départ (remplace la liste vide de l'étape 2)
+  - [ ] Option Chef Pouch en objet de départ
+
+--- 
+
+## Phase 6 — Duplication de plats
+
+- [ ] **17. Créer le système de duplication**
+  - [ ] Vérifier posssibilité d'avoir de multiples exemplaires d'un plat en sortie du crockpot (voir jellybeans)
+  - [ ] Tests avec 5 exemplaires de plat pour Warly (tous plats, toute expérience)
+  - [ ] Création de la table de mémoire des plats cuisinés depuis le début sur ce monde
+  - [ ] Implémentation formule hasard 1/2/3/4/5 plats à expérience sur ce plat max
+  - [ ] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
+
+- [ ] **18. Option mod pour la duplication**
+  - [ ] Implémenter option avec 10/20/default/100
+  - [ ] Implémenter option "OFF" pour ne pas avoir cette mécanique
 
 ---
 
-## Phase 6 — Dialogues de Warly
+## Phase 7 — Dialogues de Warly
 
-- [ ] **16. Modifier les phrases de Warly**
+- [ ] **19. Modifier les phrases de Warly**
   - [x] ~~Phrases sur les plats vanilla~~ (SAME_OLD liés aux occurrences — fait en Phase 2)
   - [ ] Phrases sur les plats exclusifs (speech positif à la première dégustation)
   - [ ] Phrases sur les plats refusés (message spécifique au refus dur — Phase 2 étape 7)
   - [ ] Phrases sur les objets (Portable Crock Pot, Chef Pouch)
   - [ ] Phrases sur les situations / faim (faim critique)
+
+--- 
+
+# Phase 8 - présentation du mod, visuels
+
+- [ ] **20. Visuels généraux**
+  - [ ] Icône du mod dans la modlist DST
+  - [ ] Icone du mod sur Steam --> différent ?
+
+- [ ] **21. Informations**
+  - [ ] Document word sur toutes les modifs du mod (repas simplifié)
+  - [ ] Document word/excel sur les modifs de repas détaillées
+  - [ ] Visuels pour chaque recette
+
+
+
