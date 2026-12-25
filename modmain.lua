@@ -326,8 +326,17 @@ cooking.recipes["portablecookpot"]["bonesoup"] = bonesoup
 -- Seul changement : faim 62.5 → 75. On corrige via AddPrefabPostInit.
 local monstertartare = {
     name = "monstertartare",
+--    test = warly_only(function(cooker, names, tags)
+--        return tags.monster and tags.monster >= 2 and not tags.inedible
+--    end),
     test = warly_only(function(cooker, names, tags)
-        return tags.monster and tags.monster >= 2 and not tags.inedible
+        -- At least one real monster meat (raw, cooked, dried); durian (monster=1) can fill the rest
+        local monstermeats = (names.monstermeat or 0)
+            + (names.monstermeat_cooked or 0)
+            + (names.monstermeat_dried or 0)
+        return monstermeats >= 1
+            and tags.monster and tags.monster >= 2
+            and not tags.inedible
     end),
     priority         = 30,
     foodtype         = GLOBAL.FOODTYPE.MEAT,
@@ -427,6 +436,14 @@ local gazpacho = {
 }
 cooking.recipes["cookpot"]["gazpacho"]        = gazpacho
 cooking.recipes["portablecookpot"]["gazpacho"] = gazpacho
+
+-- The prefab reads its edible values from the vanilla preparedfoods_warly table,
+-- not from cooking.recipes: override the duration on the instance itself.
+AddPrefabPostInit("gazpacho", function(inst)
+    if inst.components.edible then
+        inst.components.edible.temperatureduration = TUNING.TOTAL_DAY_TIME
+    end
+end)
 
 -- ─── nightmarepie (grim galette) ─────────────────────────────────────────────
 -- Nouvelle recette : 2 nightmare fuels + 1 valeur végétale (vs vanilla : 2 NF + potato + onion)

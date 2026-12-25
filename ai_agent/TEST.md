@@ -87,47 +87,49 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 
 ## 5. Restriction "cuisinables par Warly uniquement" (Phase 4, mécanisme warly_only)
 
-- [ ] Un **autre personnage** (ex. Wilson) ne peut pas obtenir les plats exclusifs listés ci-dessous, même avec les bons ingrédients dans la marmite (le test de recette échoue, aucun plat ne sort, ou un plat vanilla générique sort à la place)
-- [ ] **Warly** peut cuisiner chaque plat exclusif listé ci-dessous, aussi bien sur un **cookpot normal** que sur le **portable cookpot**
-- [ ] Vérifier qu'il n'y a pas de régression sur un plat **vanilla non-exclusif** (ex. meatballs) : toujours cuisinable par tout le monde normalement
+- [x] Un **autre personnage** (ex. Wilson) ne peut pas obtenir les plats exclusifs listés ci-dessous, même avec les bons ingrédients dans la marmite (le test de recette échoue, aucun plat ne sort, ou un plat vanilla générique sort à la place)
+- [x] **Warly** peut cuisiner chaque plat exclusif listé ci-dessous, aussi bien sur un **cookpot normal** que sur le **portable cookpot**
+- [x] Vérifier qu'il n'y a pas de régression sur un plat **vanilla non-exclusif** (ex. meatballs) : toujours cuisinable par tout le monde normalement
 
 ---
 
 ## 6. Plats vanilla modifiés (Phase 4, étape 10) — un par un
 
 ### Moqueca
-- [ ] Recette : fish + onion/onion_cooked + tomato/tomato_cooked, pas d'ingrédient inedible
-- [ ] Stats : HP 60 / Faim **90** (vs 112.5 vanilla) / Sanité 33
-- [ ] Icône correcte à la sortie de la marmite et dans l'inventaire
+- [x] Recette : fish + onion/onion_cooked + tomato/tomato_cooked, pas d'ingrédient inedible
+- [x] Stats : HP 60 / Faim **90** (vs 112.5 vanilla) / Sanité 33
+- [x] Icône correcte à la sortie de la marmite et dans l'inventaire
 
 ### Bone bouillon (bonesoup)
-- [ ] Recette : 2 boneshard + onion/onion_cooked, pas plus de 2 ingrédients inedible au total
-- [ ] Stats : HP 32 / Faim 150 / Sanité 5 (identiques vanilla)
+- [x] Recette : 2 boneshard + onion/onion_cooked, pas plus de 2 ingrédients inedible au total
+- [x] Stats : HP 32 / Faim 150 / Sanité 5 (identiques vanilla)
 
 ### Monstertartare
-- [ ] Recette inchangée (monster meat ≥ 2, pas d'inedible)
-- [ ] Stats : HP -20 / **Faim 75** (vs 62.5 vanilla) / Sanité -20
+- [x] Recette inchangée (monster meat ≥ 2, pas d'inedible)
+- [ ] Vérifier que ça ne marche pas avec les Durians !
+- [x] Stats : HP -20 / **Faim 75** (vs 62.5 vanilla) / Sanité -20
 
 ### Fish cordon bleu (frogfishbowl)
-- [ ] Recette : 2 froglegs (cru ou cuit, mélange ok) + fish ≥ 1, pas d'inedible
-- [ ] Stats : HP 20 / Faim 37.5 / Sanité -10
-- [ ] Pas de conflit de priorité avec Surf'n'Turf (le bon plat sort si les deux recettes sont théoriquement satisfaites)
-- [ ] Buff `buff_moistureimmunity` dure **1 jour complet** (TOTAL_DAY_TIME) au lieu de la durée vanilla courte (day_time) — chronométrer ou vérifier au minimum "dure clairement plus longtemps que d'habitude"
+- [x] Recette : 2 froglegs (cru ou cuit, mélange ok) + fish ≥ 1, pas d'inedible
+- [x] Stats : HP 20 / Faim 37.5 / Sanité -10
+- [x] Pas de conflit de priorité avec Surf'n'Turf (le bon plat sort si les deux recettes sont théoriquement satisfaites)
+- [x] Buff `buff_moistureimmunity` dure **1 jour complet** (TOTAL_DAY_TIME) au lieu de la durée vanilla courte (day_time) — chronométrer ou vérifier au minimum "dure clairement plus longtemps que d'habitude"
 
 ### Asparagazpacho (gazpacho)
-- [ ] Recette : 2 asparagus (cru/cuit) + frozen ≥ 2
-- [ ] Stats : HP 3 / Faim 25 / Sanité 10 (identiques vanilla)
-- [ ] Effet de froid (température -40) dure **1 jour complet** au lieu de la durée vanilla
+- [x] Recette : 2 asparagus (cru/cuit) + frozen ≥ 2
+- [x] Stats : HP 3 / Faim 25 / Sanité 10 (identiques vanilla)
+- [x] Effet de froid (température -40) dure **1 jour complet** au lieu de la durée vanilla
+-> OK il y avait un bug (durée non modifiée) --> corrigé
 
 ### Grim galette (nightmarepie)
-- [ ] Recette : 2 nightmare fuel + au moins 1 valeur veggie (plus besoin de potato+onion précisément)
-- [ ] Stats : **HP 5** (vs 1 vanilla) / Faim 25 / Sanité 5
-- [ ] Effet vanilla conservé : swap HP ↔ Sanité en pourcentage à la consommation
+- [x] Recette : 2 nightmare fuel + au moins 1 valeur veggie (plus besoin de potato+onion précisément)
+- [x] Stats : **HP 5** (vs 1 vanilla) / Faim 25 / Sanité 5
+- [x] Effet vanilla conservé : swap HP ↔ Sanité en pourcentage à la consommation
 
 ### Volt goat chaud-froid (voltgoatjelly)
-- [ ] Recette : lightninggoathorn + sweetener ≥ 1 + frozen ≥ 1
-- [ ] Stats : HP 3 / Faim 37.5 / **Sanité 5** (vs 10 vanilla)
-- [ ] Buff `buff_electricattack` dure **1 jour complet** au lieu de la durée vanilla
+- [x] Recette : lightninggoathorn + sweetener ≥ 1 + frozen ≥ 1
+- [x] Stats : HP 3 / Faim 37.5 / **Sanité 5** (vs 10 vanilla)
+- [x] Buff `buff_electricattack` dure **1 jour complet** au lieu de la durée vanilla
 
 ### Glowberry mousse (glowberrymousse)
 - [ ] Recette : wormlight (ou 2 wormlight_lesser) + fruit ≥ 2, pas meat, pas inedible

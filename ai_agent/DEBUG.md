@@ -96,6 +96,38 @@ c_skip(35)
 TheWorld.state.cycles = 36
 ```
 
+#### ⚠️ Limites de `c_skip`
+
+`c_skip(n)` appelle `LongUpdate(TUNING.TOTAL_DAY_TIME * n)` (`consolecommands.lua`), qui n'avance **que** :
+- les composants enregistrés via `RegisterStaticComponentLongUpdate` ;
+- les composants ayant une méthode `LongUpdate` (`EntityScript:LongUpdate`, `entityscript.lua`).
+
+**Ne sont PAS avancés** par le skip (ils restent figés pendant tout le saut) :
+- les tâches planifiées `DoTaskInTime` / `DoPeriodicTask` (horloge réelle `GetTime()`) ;
+- l'effet de température des plats (`temperature.bellytask`) — ex. asparagazpacho, spicy burger ;
+- les sorts (`spell.lua`) — ex. lumière de la glowberry mousse (cf. session 11).
+
+→ Avant de se servir de `c_skip` pour tester une durée, vérifier que le composant concerné a bien un `LongUpdate`. Sinon, vérifier la **durée posée** plutôt que d'attendre la fin de l'effet.
+
+#### Tester les effets de température des plats
+
+```lua
+-- Durée restante de l'effet (≈ 480 = TOTAL_DAY_TIME juste après le repas)
+c_announce(tostring(ThePlayer.components.temperature.bellytime - GetTime()))
+
+-- Décalage de température actif (-40 gazpacho, +40 spicy burger, nil si pas d'effet)
+c_announce(tostring(ThePlayer.components.temperature.bellytemperaturedelta))
+
+-- Raccourcir l'effet en cours à 10 s pour voir sa fin (relance le DoTaskInTime)
+local t = ThePlayer.components.temperature
+t:SetTemperatureInBelly(t.bellytemperaturedelta, 10)
+
+-- Forcer une température (ex. surchauffe pour tester un plat froid)
+c_settemperature(75)
+```
+
+> ⚠️ Le god mode (`c_supergodmode()`) **fige la température** : `Temperature:OnUpdate` sort immédiatement si le joueur est invincible. Le désactiver avant tout test de température.
+
 ---
 
 ## 4. Vérifier la mémoire alimentaire FIFO

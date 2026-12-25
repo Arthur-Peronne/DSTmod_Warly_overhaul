@@ -5,7 +5,7 @@
 | Stat    | Valeur |
 |---------|--------|
 | Santé   | 150    |
-| Faim    | 200    | (baissée depuis 250)
+| Faim    | 200 (baissée depuis 250)   | 
 | Sanité  | 150    |
 
 ---
@@ -84,7 +84,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Salted caramel crepes | 1 dairy + 1 honey + 0.5 fruit value + 1 salt   | Non-edible  | Veggie| +50 | +50  | +50    |
 | Bone bouillon         | 2 bone shards + 1 onion                        | Non-edible  | Meat  | +32 | +150 | +5     |
 | Scary parmentier      | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
-| Monster tartare       | 2 monster meats                                | Non-edible  | Meat  | -20 | +75  | -20    |
+| Monster tartare       | 2 toxic ingredients, including 1 monster meat  | Non-edible  | Meat  | -20 | +75  | -20    |
 
 ---
 
@@ -138,6 +138,8 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 - **Chances de duplication** d'un plat cuisiné au crockpot, après l'avoir cuisiné N fois (N vaut 50 par défaut): 70% 1 plat (normal), 16% 2 plats, 9% 3 plats, 4% 4 plats, 1% 5 plats (soit une espérance mathématique de 1,5 plats)
 - La croissance des chances de duplication est linéaire au fil de l'accumulation de l'expérience sur ce plat (ex: après 25 meatballs, on a 8% d'avoir 2 plats, 4,5% d'avoir 3 plats etc.)
+
+A REECRIRE EN TABLEAU 
 
 ---
 
@@ -198,3 +200,5 @@ Options: 10, 20, default, 100, OFF
 | Mémoire          | Timer 2 jours    | FIFO N repas            |
 | Refus manger     | Non (min 30%)    | Oui, à 4 occurrences    |
 | Multiplicateurs  | {.9,.8,.65,.5,.3}| {1, .75, .50, .25, 0}   |
+
+A MODIFIER : PLUTOT RESUME DES MODIFS (FIFO, PLATS MODIFIES, DUPLICATION, BONUS WARLY PERSO)
