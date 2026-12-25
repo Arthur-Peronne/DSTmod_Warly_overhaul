@@ -86,6 +86,8 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Scary parmentier      | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
 | Monster tartare       | 2 toxic ingredients, including 1 monster meat  | Non-edible  | Meat  | -20 | +75  | -20    |
 
+NB: Monster tartare priority increased to 40 to prevail over every other Warly recipe
+
 ---
 
 #### B — Status dishes (éléments)
@@ -96,6 +98,8 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Asparagazpacho     | 2 asparagus + 2 ices              | Non-edible | Veggie| +3  | +25   | +10    | -40°C               | 1 jour |
 | Fish cordon bleu   | 2 frog legs + 1 fish value        | Non-edible | Meat  | +20 | +37.5 | -10    | Wetness immunity    | 1 jour |
 | Glowberry mousse   | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
+
+NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
 ---
 

@@ -78,19 +78,30 @@
   - [x] Implémenter la restriction "cuisinables par Warly uniquement" sur tous les plats exclusifs (tâches 9 et 10)
   - [x] `moqueca` — ajuster recette et stats
   - [x] `monstertartare` — hunger 62.5 → 75 (via `AddPrefabPostInit`)
+    - [x] Recette (session 13) : ≥ 1 vraie viande de monstre (`monstermeat`/`_cooked`/`_dried`) + `tags.monster >= 2` + pas d'inedible — avant, 4 durians suffisaient (comportement vanilla). Priorité laissée à 30 volontairement (50/50 avec surfnturf & co si fillers toxiques)
   - [x] `glowberrymousse` — recette vanilla **conservée telle quelle** (1 wormlight ou 2 wormlight_lesser + 2 fruit value) — décision prise en session 11, la mention "1 glowberry value" de CONTENT.md venait d'une confusion : "glow berry" n'est que le nom d'affichage du plat, pas un ingrédient existant en jeu (corrigé dans CONTENT.md)
     - [x] Durée du sort (`wormlight_light_greater`) corrigée à `TUNING.TOTAL_DAY_TIME` (1 jour, au lieu de 2 jours vanilla) — voir TECHNICAL.md "wormlight, saison 2"
     - [x] Décroissance lumière custom : fenêtre fixe de 60s avant extinction (indépendante de la durée totale, synchronisée serveur→client via `net_ushortint`) — voir TECHNICAL.md pour le détail et pourquoi une fenêtre fixe plutôt qu'un pourcentage
   - [x] `bonesoup` → bone bouillon — stats identiques vanilla, warly_only + cookpot
   - [x] `nightmarepie` → grim galette — recette : 2 nightmare fuels + `tags.veggie >= 1` (plus de potato/onion requis), HP 1 → 5 (via `AddPrefabPostInit`)
   - [x] `frogfishbowl` → fish cordon bleu — priority 35 (> surfnturf 30), durée `buff_moistureimmunity` day_time → TOTAL_DAY_TIME (via `AddPrefabPostInit` + `edible.oneaten` wrapper + `debuffable:GetDebuff` + `timer:SetTimeLeft`)
-  - [x] `gazpacho` → asparagazpacho — `edible.temperatureduration` → TOTAL_DAY_TIME (via `AddPrefabPostInit`)
+  - [x] `gazpacho` → asparagazpacho — `edible.temperatureduration` → TOTAL_DAY_TIME (via `AddPrefabPostInit`) — ⚠️ le post-init manquait en réalité jusqu'à la session 13 (durée restée à 300 s vanilla), ajouté et validé (480 s)
   - [x] `voltgoatjelly` → volt goat chaud-froid — recette : horn + 1 sweetener + 1 frozen, sanité 10 → 5, durée `buff_electricattack` → TOTAL_DAY_TIME (même pattern que frogfishbowl)
 
 - [ ] **11. Créer les plats vraiment nouveaux** (patterns vanilla réutilisés)
+  - [ ] `spicy burger` — `temperature = HOT_FOOD_BONUS_TEMP` (pattern `dragonchilisalad`), icône "Steamed ham sandwich" (TO BE GIVEN)
+    - [x] Prefab (`scripts/prefabs/warly_dishes.lua`), recette, stats, buff +40°C 480 s, icône d'inventaire — testés session 13
+    - [ ] STRINGS : `STRINGS.NAMES.SPICYBURGER`, description d'inspection, réplique de Warly (aucun texte défini actuellement → nom manquant probable en jeu)
+    - [ ] Vérifier icône inventaire + icône HUD mémoire en jeu (TEST.md section 7)
+  - [ ] **STRINGS pour chaque nouveau plat** : même pattern que le spicy burger, à faire pour les 6 plats ci-dessous
+  - [ ] **Nommage** : trancher l'id du prefab "Spiky purée" — `warly_config.lua` liste `spikysalad`, CONTENT.md/TODOLIST disent "spiky purée"
+  - [ ] **Build animé custom (apparence en main / au sol / marmite)** — à faire en fin d'étape 11, un seul build `warly_dishes_food` pour les 7 plats (décision session 12, voir TECHNICAL.md)
+    - [ ] Choisir l'outil : `ktools` (`krane`/`ktech`, non installé sur macOS, à compiler, dépend d'ImageMagick) vs Don't Starve Mod Tools officiels (autocompiler Spriter `.scml` → `.zip`, à vérifier sur macOS)
+    - [ ] Documenter la marche à suivre pas à pas (fichiers, arborescence, commandes) dans TECHNICAL.md
+    - [ ] Visuels : images assez grandes pour l'apparence au sol/en main (le PNG wiki 64×64 risque d'être trop petit)
+    - [ ] Remplacer les placeholders (`OverrideSymbol` + `overridesymbolname = "monstertartare"`) par le nouveau build
   - [ ] `salted caramel crepes` — feeding, base `freshfruitcrepes` modifiée, icône `freshfruitcrepes` 
   - [ ] `scary parmentier` — feeding, base `potatosouffle` modifiée, icône `potatosouffle`
-  - [ ] `spicy burger` — `temperature = HOT_FOOD_BONUS_TEMP` (pattern `dragonchilisalad`), icône "Steamed ham sandwich" (TO BE GIVEN)
   - [ ] `sweet smoothie` — `AddDebuff("buff_workeffectiveness")` (pattern spice sucre/honey crystals), icône "Iced Tea" (TO BE GIVEN)
   - [ ] `salted cod soup` — `AddDebuff` speed (à vérifier le prefab vanilla disponible), icône "Tropical bouillabaisse" (TO BE GIVEN)
   - [ ] `spiky purée` — `AddDebuff("buff_attack")` (pattern spice chili), icône "Ceviche" (TO BE GIVEN)

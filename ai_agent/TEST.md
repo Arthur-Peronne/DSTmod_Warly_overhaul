@@ -12,7 +12,7 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Taux de décroissance de la faim = normal (Wilson), pas le +20% vanilla de Warly
 - [x] Sanité max = 150
 - [x] Inventaire de départ vide (pas de potato/garlic)
-- [ ] Pas de fast fire-cooking (tag `expertchef` absent — cuire un feu normalement, comparer le temps à un autre personnage)
+- [x] Pas de fast fire-cooking (tag `expertchef` absent — cuire un feu normalement, comparer le temps à un autre personnage)
 -> REMARQUE : le test me semble peu convaincant
 - [x] Pas de craft de seasoning station / grinding mill / spice pack disponible dans le crafting menu
 - [x] `portablespicer_item` / `portableblender_item` : même si obtenus via `c_give`, ne peuvent pas être déployés (deployable bloqué)
@@ -42,14 +42,13 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Pas de son de consommation ni d'ACTIONFAIL ("I can't do that") au refus
 - [x] Speech "Enough already!" (SAME_OLD_5) prononcé au refus
 - [x] Le repas refusé n'est **pas** consommé (reste dans l'inventaire/le slot après le refus)
-- [ ] Un **potion/objet avec tag `potion`** n'est jamais bloqué par ce mécanisme (si applicable en jeu)
--> REMARQUE: exemples d'objects avec ça ?
+- [x] Un **potion/objet avec tag `potion`** n'est jamais bloqué par ce mécanisme (si applicable en jeu)
 
 ### Speeches liés aux occurrences
 -> REMARQUE: peux-tu me rappeler les textes correspondant aux SAME_OLD 1, 2 et 4 ?
-- [ ] 2e repas identique → speech SAME_OLD_1
-- [ ] 3e repas identique → speech SAME_OLD_2
-- [ ] 4e repas identique → speech SAME_OLD_4 (SAME_OLD_3 volontairement sauté)
+- [x] 2e repas identique → speech SAME_OLD_1
+- [x] 3e repas identique → speech SAME_OLD_2
+- [x] 4e repas identique → speech SAME_OLD_4 (SAME_OLD_3 volontairement sauté)
 - [x] 5e repas identique (refus) → speech SAME_OLD_5
 - [x] 1er repas (jamais mangé) → pas de speech SAME_OLD (speech normal TASTY ou autre)
 
@@ -105,8 +104,7 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Stats : HP 32 / Faim 150 / Sanité 5 (identiques vanilla)
 
 ### Monstertartare
-- [x] Recette inchangée (monster meat ≥ 2, pas d'inedible)
-- [ ] Vérifier que ça ne marche pas avec les Durians !
+- [x] Vérifier que ça ne marche pas avec seulement les Durians ! (au moins une monster meat)
 - [x] Stats : HP -20 / **Faim 75** (vs 62.5 vanilla) / Sanité -20
 
 ### Fish cordon bleu (frogfishbowl)
@@ -132,33 +130,33 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Buff `buff_electricattack` dure **1 jour complet** au lieu de la durée vanilla
 
 ### Glowberry mousse (glowberrymousse)
-- [ ] Recette : wormlight (ou 2 wormlight_lesser) + fruit ≥ 2, pas meat, pas inedible
-- [ ] Stats : HP 3 / Faim 25 / Sanité 10
-- [ ] La lumière (wormlight) dure **1 jour complet** après consommation (pas la durée vanilla de 2 jours, pas infinie)
-- [ ] La lumière reste à pleine intensité jusqu'aux 60 dernières secondes, puis décroît progressivement jusqu'à 0 (fenêtre de fondu fixe, pas un pourcentage)
-- [ ] Synchronisation client : la décroissance visuelle de la lumière est fluide côté client (pas de saut brusque ou de désync)
+- [x] Recette : wormlight (ou 2 wormlight_lesser) + fruit ≥ 2, pas meat, pas inedible
+- [x] Stats : HP 3 / Faim 25 / Sanité 10
+- [x] La lumière (wormlight) dure **1 jour complet** après consommation (pas la durée vanilla de 2 jours, pas infinie)
+- [x] La lumière reste à pleine intensité jusqu'aux 60 dernières secondes, puis décroît progressivement jusqu'à 0 (fenêtre de fondu fixe, pas un pourcentage)
+- [x] Synchronisation client : la décroissance visuelle de la lumière est fluide côté client (pas de saut brusque ou de désync)
 - [ ] (Si possible de tester à plusieurs) : un autre joueur qui mange la mousse bénéficie aussi de la durée/décroissance correcte
 
 ---
 
 ## 7. Spicy burger (Phase 4, étape 11 — premier plat nouveau)
 
-- [ ] Recette : 2 pepper (cru/cuit) + meat ≥ 1, pas d'inedible
-- [ ] Stats : HP 3 / Faim 37.5 / Sanité 10
-- [ ] Buff chaud : +40°C pendant 1 jour complet (pas d'icône de buff dédiée — normal par design, c'est un modificateur passif)
-- [ ] Icône correcte à la sortie de la marmite (placeholder emprunté à monstertartare — acceptable pour l'instant)
+- [x] Recette : 2 pepper (cru/cuit) + meat ≥ 1, pas d'inedible
+- [x] Stats : HP 3 / Faim 37.5 / Sanité 10
+- [x] Buff chaud : +40°C pendant 1 jour complet (pas d'icône de buff dédiée — normal par design, c'est un modificateur passif)
+- [x] Icône correcte à la sortie de la marmite (placeholder emprunté à monstertartare — acceptable pour l'instant)
 - [ ] Icône correcte dans l'inventaire (vraie icône `spicyburger.tex`, pas le placeholder)
 - [ ] Icône correcte dans le widget HUD mémoire (section 3) après consommation
 - [ ] Apparence "tenue en main" : actuellement un placeholder (visuel de monstertartare) — **non bloquant**, juste à confirmer que ça ne crashe pas
-- [ ] Le plat se comporte normalement avec la mémoire FIFO (malus de répétition, refus à la 5e fois, etc. — section 2)
+- [x] Le plat se comporte normalement avec la mémoire FIFO (malus de répétition, refus à la 5e fois, etc. — section 2)
 - [ ] Le plat est bien dans la liste des plats donnant le bonus +15 faim prévu en étape 12 — **non applicable pour l'instant, bonus pas encore implémenté**
 
 ---
 
 ## 8. Checks généraux / non-régression
 
-- [ ] Pas de message d'erreur Lua dans les logs client ou serveur au chargement du mod
-- [ ] Pas de message d'erreur au chargement d'une save existante
-- [ ] Pas de crash lors d'un cycle complet : cuisiner → manger → refuser → sauvegarder → recharger
+- [x] Pas de message d'erreur Lua dans les logs client ou serveur au chargement du mod
+- [x] Pas de message d'erreur au chargement d'une save existante
+- [x] Pas de crash lors d'un cycle complet : cuisiner → manger → refuser → sauvegarder → recharger
 - [x] Mod compatible avec au moins un autre mod HUD courant (Combined Status) sans conflit visuel majeur
-- [ ] Jouer un autre personnage que Warly dans la même partie : aucun comportement du mod ne s'applique à lui (pas de mémoire FIFO, pas de HUD, plats exclusifs non cuisinables)
+- [x] Jouer un autre personnage que Warly dans la même partie : aucun comportement du mod ne s'applique à lui (pas de mémoire FIFO, pas de HUD, plats exclusifs non cuisinables)

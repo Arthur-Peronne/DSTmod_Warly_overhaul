@@ -449,3 +449,42 @@ Ensuite : **Étape 11** (créer les 7 nouveaux plats), **Étape 12** (bonus +15 
 1. Tests de régression généraux (mémoire alimentaire, HUD, les 7 plats modifiés, spicy burger) pour vérifier ce qui fonctionne encore après la pause.
 2. Si besoin : build animé custom via `ktools` pour la vraie apparence du spicy burger (voir TECHNICAL.md).
 3. Puis les 6 plats restants de l'Étape 11.
+
+---
+
+## Session 13 — 2026-12-21 → 2026-12-25
+
+### Ce qui a été fait
+
+**Campagne de tests de régression complète** (`ai_agent/TEST.md`) après la pause de plusieurs mois et la migration Linux → macOS. Tout est validé sauf : les éléments du spicy burger encore en cours (icônes inventaire/HUD, apparence en main), le bonus +15 faim (étape 12, pas encore codé) et la glowberry mousse mangée par un second joueur (pas de second joueur disponible).
+
+**Bugs trouvés et corrigés :**
+
+1. **Asparagazpacho** : durée du froid restée à 300 s (vanilla `BUFF_FOOD_TEMP_DURATION = day_time`). L'`AddPrefabPostInit("gazpacho")` noté comme fait dans la TODOLIST **n'existait pas**. Le prefab lit ses valeurs `edible` dans la table vanilla `preparedfoods_warly` (`prefabs/preparedfoods.lua`), jamais dans `cooking.recipes` — notre champ `temperatureduration` de la table recette ne servait qu'au Cookbook. Post-init ajouté → 480 s validé.
+2. **Monster tartare** : réalisable avec 4 durians (le test vanilla compte `tags.monster`, et `durian` porte `monster=1`). Nouveau test : ≥ 1 vraie viande de monstre (`monstermeat`, `monstermeat_cooked` — alias de `cookedmonstermeat` dans `cooking.lua` —, `monstermeat_dried`) **et** `tags.monster >= 2`, pas d'inedible. Validé : les marmites sans viande de monstre donnent une monster lasagna.
+
+**Validés sans changement :** buff électrique du volt goat chaud-froid (480 s, étincelles, annonce de fin), glowberry mousse (480 s, fondu de 60 s fluide côté client), spicy burger (+40, 480 s).
+
+**Décisions de design :**
+
+- **Portable crockpot** : en vanilla, seul un `masterchef` peut l'ouvrir/y cuisiner (tag `mastercookware`, `actions.lua` `CanOpenCharacterSpecificContainer`, `componentactions.lua` stewer). Décidé : ouvert à tous pour les recettes normales, craft/pose/démontage réservés à Warly → ajouté à la TODOLIST étape 15 avec la piste technique (retirer `mastercookware` + `inst.candismantle`, à définir avant le guard `ismastersim` car lu côté client).
+- **Priorité du monster tartare laissée à 30** : envisagé 40/45 pour battre les fillers toxiques, mais rejeté — le 50/50 suffit à décourager, et la technique connue surfnturf + viandes de monstre doit rester possible. (À 40, collision 50/50 avec `koalefig_trunk` ; à 45, `shroombait` devenait impossible pour Warly avec 2 viandes de monstre.)
+
+### Leçons de debugging
+
+- **God mode fige la température** : `Temperature:OnUpdate` sort immédiatement si `health:IsInvincible()`, et `c_supergodmode()` remet la température à 25. Le désactiver avant tout test de température.
+- **`c_skip` n'avance pas** les `DoTaskInTime` (dont l'effet de température des plats, `temperature.bellytask`) ni les sorts (`spell.lua`). Il avance en revanche le composant `timer` (buffs `AddDebuff` : électrique, moistureimmunity…) qui a un `LongUpdate`. Détail et commandes dans DEBUG.md.
+- **Effet de température des plats** = décalage de la température cible (±40), pas une variation instantanée ; s'applique seulement sous 62 °C (chaud) / au-dessus de 12 °C (froid).
+- **Console DST** : chaque ligne validée est un chunk séparé → une variable `local` est perdue à la ligne suivante (erreur silencieuse, rien à l'écran). Utiliser des commandes en une ligne (`;` pour enchaîner).
+- **`expertchef`** ne change pas le temps de cuisson mais l'animation de l'action COOK (`domediumaction` vs `dolongaction`, `SGwilson.lua`) et l'accès au briquet de Willow (`dangerouscooker`) → test via le tag.
+- **Santé max après une mort** : malus `health.penalty` → `SetPenalty(0)` puis `SetPercent(1)`.
+
+### Manques identifiés pour la suite (ajoutés à la TODOLIST étape 11)
+
+- Aucun `STRINGS` (nom, description, réplique) pour `spicyburger` ni pour les futurs plats.
+- Build animé custom : seule la décision existe (session 12), pas de marche à suivre ; `ktools` non installé sur macOS ; alternative Don't Starve Mod Tools jamais évaluée.
+- Incohérence `spikysalad` (config) vs "Spiky purée" (spec).
+
+### Prochaine étape
+
+**Étape 11** : STRINGS du spicy burger (pattern réutilisable), puis les 6 plats restants (en commençant par les crêpes et le parmentier, qui ont une icône vanilla), build animé commun en fin d'étape.
