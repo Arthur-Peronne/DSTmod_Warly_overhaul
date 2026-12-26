@@ -163,14 +163,14 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 
 ### 9. Checks nouveau plat
 
-**Cuisine**
-- [ ] La recette marche, dans le cookpot normal et le portable cookpot
-- [ ] Un ingrédient interdit (ex. twigs) empêche le plat de sortir
-**Visuels et textes**
+**Test plat**
 - [ ] Dessin correct dans la marmite et au sol
 - [ ] Icône correcte dans l'inventaire et dans le HUD
 - [ ] Nom au survol et réplique de Warly (Option + clic gauche)
-**Consommation**
 - [ ] Vie / faim / sanité conformes à CONTENT.md
-- [ ] L'effet fonctionne et dure 1 jour (480 s)
 - [ ] Manger le plat plusieurs fois réduit ses stats (mémoire FIFO)
+**Test recette**
+- [ ] La recette marche, dans le cookpot normal et le portable cookpot
+- [ ] Un ingrédient interdit (ex. twigs) empêche le plat de sortir
+**Test effets**
+- [ ] L'effet fonctionne et dure 1 jour (480 s)

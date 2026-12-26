@@ -8,6 +8,7 @@ local prefabs = {
     "buff_workeffectiveness",
     "buff_attack",
     "buff_playerabsorption",
+    "buff_warly_speed",
 }
 
 -- Build a dish prefab from a data table (same idea as vanilla MakePreparedFood)
@@ -105,5 +106,16 @@ local sweetsmoothie = {
     buff = "buff_workeffectiveness",                -- x2 chop / mine / hammer
 }
 
+local saltedcodsoup = {
+    name = "saltedcodsoup",
+    foodtype = FOODTYPE.MEAT,
+    health = TUNING.HEALING_MOREMEDSMALL,           -- 15
+    hunger = TUNING.CALORIES_LARGE,                 -- 37.5
+    sanity = TUNING.SANITY_TINY,                    -- 5
+    perishtime = TUNING.PERISH_SLOW,                -- 15 days
+    buff = "buff_warly_speed",                      -- +10% movement speed
+}
+
 return MakeDish(spicyburger),
-    MakeDish(sweetsmoothie)
+    MakeDish(sweetsmoothie),
+    MakeDish(saltedcodsoup)

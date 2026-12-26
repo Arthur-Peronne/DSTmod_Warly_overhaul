@@ -95,7 +95,7 @@
   - [x] `spicy burger` — `temperature = HOT_FOOD_BONUS_TEMP` (pattern `dragonchilisalad`), icône "Steamed ham sandwich" (TO BE GIVEN)
     - [x] Prefab (`scripts/prefabs/warly_dishes.lua`), recette, stats, buff +40°C 480 s
     - [x] STRINGS : `STRINGS.NAMES.SPICYBURGER`, description d'inspection, réplique de Warly (aucun texte défini actuellement → nom manquant probable en jeu)
-  - [ ] `sweet smoothie` — `AddDebuff("buff_workeffectiveness")` (pattern spice sucre/honey crystals), icône "Iced Tea". Create prefab, and strings
+  - [x] `sweet smoothie` — `AddDebuff("buff_workeffectiveness")` (pattern spice sucre/honey crystals), icône "Iced Tea". Create prefab, and strings
   - [ ] `salted cod soup` — `AddDebuff` speed (à vérifier le prefab vanilla disponible), icône "Tropical bouillabaisse". Create prefab, and strings
   - [ ] `spiky fruit rolls` — `AddDebuff("buff_attack")` (pattern spice chili), icône "Nettle rolls", code `spikyrolls`. Create prefab, and strings 
   - [ ] `roasted vegetables` — `AddDebuff("buff_playerabsorption")` (pattern spice garlic), icône "Feijoada". Create prefab, and strings 

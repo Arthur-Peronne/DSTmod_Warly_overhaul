@@ -9,8 +9,10 @@ GLOBAL.WARLY_MULTIPLIERS_OPTION = {
     GetModConfigData("multiplier_4"),
 }
 GLOBAL.WARLY_CURRENT_CHEF = nil
+
 PrefabFiles = {
     "warly_dishes",
+    "warly_buffs",
 }
 
 Assets = {
@@ -19,9 +21,12 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/spicyburger.tex"),
     Asset("ATLAS", "images/inventoryimages/sweetsmoothie.xml"),
     Asset("IMAGE", "images/inventoryimages/sweetsmoothie.tex"),
+    Asset("ATLAS", "images/inventoryimages/saltedcodsoup.xml"),
+    Asset("IMAGE", "images/inventoryimages/saltedcodsoup.tex"),
 }
 RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/sweetsmoothie.xml", "sweetsmoothie.tex")
+RegisterInventoryItemAtlas("images/inventoryimages/saltedcodsoup.xml", "saltedcodsoup.tex")
 
 local _require = GLOBAL.require
 
@@ -679,6 +684,32 @@ local sweetsmoothie = {
 cooking.recipes["cookpot"]["sweetsmoothie"] = sweetsmoothie
 cooking.recipes["portablecookpot"]["sweetsmoothie"] = sweetsmoothie
 
+-- ─── saltedcodsoup ───────────────────────────────────────────────────────────
+-- Salt is not a cooking ingredient in vanilla: register it so cookpots accept it
+AddIngredientValues({"saltrock"}, {salt = 1})
+
+local saltedcodsoup = {
+    name = "saltedcodsoup",
+    overridebuild = "warly_dishes_food",
+    test = warly_only(function(cooker, names, tags)
+        return tags.salt and tags.salt >= 2
+            and tags.fish and tags.fish >= 1
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.MEAT,
+    health = TUNING.HEALING_MOREMEDSMALL,
+    hunger = TUNING.CALORIES_LARGE,
+    sanity = TUNING.SANITY_TINY,
+    perishtime = TUNING.PERISH_SLOW,
+    cooktime = 1,
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["saltedcodsoup"] = saltedcodsoup
+cooking.recipes["portablecookpot"]["saltedcodsoup"] = saltedcodsoup
+
 
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
@@ -698,3 +729,12 @@ AddDishStrings("spicyburger", "Spicy Burger",
 AddDishStrings("sweetsmoothie", "Sweet Smoothie",
     "Liquid motivation, now with a straw.",
     "Chilled, sweet, and ready for a hard day's work!")
+
+AddDishStrings("saltedcodsoup", "Salted Cod Soup",
+    "A saline solution to hunger.",
+    "Salt and sea, simmered to perfection.")
+
+STRINGS.CHARACTERS.GENERIC.ANNOUNCE_ATTACH_BUFF_WARLY_SPEED = "My legs feel lighter!"
+STRINGS.CHARACTERS.GENERIC.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Back to a normal walking pace."
+STRINGS.CHARACTERS.WARLY.ANNOUNCE_ATTACH_BUFF_WARLY_SPEED = "Fast food, in the best sense!"
+STRINGS.CHARACTERS.WARLY.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Ah, back to a slow simmer."

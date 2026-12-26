@@ -115,7 +115,7 @@ NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 | Plat           | Code                  | Ingrédients                      | Exclusions | Type  | HP  | Faim  | Sanité | Effet                        | Durée  |
 |----------------|-----------------------|----------------------------------|------------|-------|-----|-------|--------|------------------------------|--------|
 | Sweet smoothie | `sweetsmoothie`       | 2 honeys + 2 ices                | / | Veggie| +5  | +15   | +10    | x2 damage sur ressources (arbres / rochers / structures) | 1 jour |
-| Salted cod soup| `saltedcodsoup`       | 2 salt crystals + 1 fish value   | Non-edible | Meat  | +15 | +37.5 | +5     | +10% movement speed          | 1 jour |
+| Salted cod soup| `saltedcodsoup`       | 2 salt crystals + 1 fish value   | Non-edible | Meat  | +15 | +37.5 | +5     | +12,5% movement speed          | 1 jour |
 
 ---
 
