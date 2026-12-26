@@ -22,11 +22,14 @@ local function MakeDish(data)
 
         MakeInventoryPhysics(inst)
 
-        inst.AnimState:SetBank("cook_pot_food")
-        inst.AnimState:SetBuild("warly_dishes_food")
-        inst.AnimState:PlayAnimation("idle")
-        inst.AnimState:OverrideSymbol("swap_food", "warly_dishes_food", data.name)
+        -- Dishes with a "vanilla_art" field borrow the look of a vanilla dish
+        local build = data.vanilla_art and "cook_pot_food" or "warly_dishes_food"
 
+        inst.AnimState:SetBank("cook_pot_food")
+        inst.AnimState:SetBuild(build)
+        inst.AnimState:PlayAnimation("idle")
+        inst.AnimState:OverrideSymbol("swap_food", build, data.vanilla_art or data.name)
+    
         inst:AddTag("preparedfood")
         inst:AddTag("masterfood")
 
@@ -62,6 +65,9 @@ local function MakeDish(data)
 
         inst:AddComponent("inspectable")
         inst:AddComponent("inventoryitem")
+        if data.vanilla_art ~= nil then
+            inst.components.inventoryitem:ChangeImageName(data.vanilla_art)
+        end
 
         inst:AddComponent("stackable")
         inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
@@ -113,7 +119,7 @@ local saltedcodsoup = {
     hunger = TUNING.CALORIES_LARGE,                 -- 37.5
     sanity = TUNING.SANITY_TINY,                    -- 5
     perishtime = TUNING.PERISH_SLOW,                -- 15 days
-    buff = "buff_warly_speed",                      -- +10% movement speed
+    buff = "buff_warly_speed",                      -- +12,5% movement speed
 }
 
 local spikyrolls = {
@@ -136,8 +142,30 @@ local roastedvegetables = {
     buff = "buff_playerabsorption",                 -- -20% damage taken
 }
 
+local saltedcaramelcrepes = {
+    name = "saltedcaramelcrepes",
+    vanilla_art = "freshfruitcrepes",
+    foodtype = FOODTYPE.VEGGIE,
+    health = 50,
+    hunger = 50,
+    sanity = TUNING.SANITY_HUGE,                    -- 50
+    perishtime = TUNING.PERISH_MED,                 -- 10 days
+}
+
+local scaryparmentier = {
+    name = "scaryparmentier",
+    vanilla_art = "potatosouffle",
+    foodtype = FOODTYPE.VEGGIE,
+    health = 5,
+    hunger = 90,
+    sanity = TUNING.SANITY_TINY,                    -- 5
+    perishtime = TUNING.PERISH_MED,                 -- 10 days
+}
+
 return MakeDish(spicyburger),
     MakeDish(sweetsmoothie),
     MakeDish(saltedcodsoup),
     MakeDish(spikyrolls),
-    MakeDish(roastedvegetables)
+    MakeDish(roastedvegetables),
+    MakeDish(saltedcaramelcrepes),
+    MakeDish(scaryparmentier)

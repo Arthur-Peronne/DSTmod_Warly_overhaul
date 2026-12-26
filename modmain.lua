@@ -759,7 +759,7 @@ local roastedvegetables = {
     health = TUNING.HEALING_MOREMEDSMALL,
     hunger = TUNING.CALORIES_MED,
     sanity = TUNING.SANITY_TINY,
-    perishtime = TUNING.PERISH_MED,
+    perishtime = TUNING.PERISH_FASTISH,
     cooktime = 1,
     weight = 1,
     tags = {"masterfood"},
@@ -768,6 +768,56 @@ local roastedvegetables = {
 cooking.recipes["cookpot"]["roastedvegetables"] = roastedvegetables
 cooking.recipes["portablecookpot"]["roastedvegetables"] = roastedvegetables
 
+-- ─── saltedcaramelcrepes ─────────────────────────────────────────────────────
+local saltedcaramelcrepes = {
+    name = "saltedcaramelcrepes",
+    overridesymbolname = "freshfruitcrepes",
+    test = warly_only(function(cooker, names, tags)
+        return tags.dairy and tags.dairy >= 1
+            and names.honey
+            and tags.fruit and tags.fruit >= 0.5
+            and tags.salt and tags.salt >= 1
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = 50,
+    hunger = 50,
+    sanity = TUNING.SANITY_HUGE,
+    perishtime = TUNING.PERISH_MED,
+    cooktime = 2,
+    potlevel = "high",
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["saltedcaramelcrepes"] = saltedcaramelcrepes
+cooking.recipes["portablecookpot"]["saltedcaramelcrepes"] = saltedcaramelcrepes
+
+-- ─── scaryparmentier ─────────────────────────────────────────────────────────
+local scaryparmentier = {
+    name = "scaryparmentier",
+    overridesymbolname = "potatosouffle",
+    test = warly_only(function(cooker, names, tags)
+        return (names.pumpkin or names.pumpkin_cooked)
+            and (names.batwing or names.batwing_cooked)
+            and tags.egg and tags.egg >= 1
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = 5,
+    hunger = 90,
+    sanity = TUNING.SANITY_TINY,
+    perishtime = TUNING.PERISH_MED,
+    cooktime = 2,
+    potlevel = "low",
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["scaryparmentier"] = scaryparmentier
+cooking.recipes["portablecookpot"]["scaryparmentier"] = scaryparmentier
 
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
@@ -803,4 +853,12 @@ AddDishStrings("spikyrolls", "Spiky Fruit Rolls",
 
 AddDishStrings("roastedvegetables", "Roasted Vegetables",
     "Armor from the inside.",
-    "This fortifying garlic makes me invicible!")
+    "This fortifying garlic makes me invincible!")
+
+AddDishStrings("saltedcaramelcrepes", "Salted Caramel Crepes",
+    "Sweet and salty have reached equilibrium.",
+    "Salted caramel, the pride of Bretagne!")
+
+AddDishStrings("scaryparmentier", "Scary Parmentier",
+    "Something in there used to flap.",
+    "Do not ask what is under the crust, my friend.")

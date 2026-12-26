@@ -34,10 +34,10 @@ WARLY_CONFIG = {
         "voltgoatjelly", -- modified
     },
 
-    -- Icon overrides for dishes without their own inventory image asset
-    -- (borrowed vanilla icon, or pending DLC icon extraction)
-    -- ICON_OVERRIDES = {
-    --     spicyburger = "monstertartare",
-    -- },
+    -- Dishes borrowing a vanilla icon (used by the memory HUD)
+    ICON_OVERRIDES = {
+        saltedcaramelcrepes = "freshfruitcrepes",
+        scaryparmentier     = "potatosouffle",
+    },
 
 }
