@@ -89,23 +89,18 @@
   - [x] `voltgoatjelly` → volt goat chaud-froid — recette : horn + 1 sweetener + 1 frozen, sanité 10 → 5, durée `buff_electricattack` → TOTAL_DAY_TIME (même pattern que frogfishbowl)
 
 - [ ] **11. Créer les plats vraiment nouveaux** (patterns vanilla réutilisés)
-  - [ ] `spicy burger` — `temperature = HOT_FOOD_BONUS_TEMP` (pattern `dragonchilisalad`), icône "Steamed ham sandwich" (TO BE GIVEN)
-    - [x] Prefab (`scripts/prefabs/warly_dishes.lua`), recette, stats, buff +40°C 480 s, icône d'inventaire — testés session 13
-    - [ ] STRINGS : `STRINGS.NAMES.SPICYBURGER`, description d'inspection, réplique de Warly (aucun texte défini actuellement → nom manquant probable en jeu)
-    - [ ] Vérifier icône inventaire + icône HUD mémoire en jeu (TEST.md section 7)
-  - [ ] **STRINGS pour chaque nouveau plat** : même pattern que le spicy burger, à faire pour les 6 plats ci-dessous
-  - [ ] **Nommage** : trancher l'id du prefab "Spiky purée" — `warly_config.lua` liste `spikysalad`, CONTENT.md/TODOLIST disent "spiky purée"
-  - [ ] **Build animé custom (apparence en main / au sol / marmite)** — à faire en fin d'étape 11, un seul build `warly_dishes_food` pour les 7 plats (décision session 12, voir TECHNICAL.md)
-    - [ ] Choisir l'outil : `ktools` (`krane`/`ktech`, non installé sur macOS, à compiler, dépend d'ImageMagick) vs Don't Starve Mod Tools officiels (autocompiler Spriter `.scml` → `.zip`, à vérifier sur macOS)
-    - [ ] Documenter la marche à suivre pas à pas (fichiers, arborescence, commandes) dans TECHNICAL.md
-    - [ ] Visuels : images assez grandes pour l'apparence au sol/en main (le PNG wiki 64×64 risque d'être trop petit)
-    - [ ] Remplacer les placeholders (`OverrideSymbol` + `overridesymbolname = "monstertartare"`) par le nouveau build
-  - [ ] `salted caramel crepes` — feeding, base `freshfruitcrepes` modifiée, icône `freshfruitcrepes` 
-  - [ ] `scary parmentier` — feeding, base `potatosouffle` modifiée, icône `potatosouffle`
-  - [ ] `sweet smoothie` — `AddDebuff("buff_workeffectiveness")` (pattern spice sucre/honey crystals), icône "Iced Tea" (TO BE GIVEN)
-  - [ ] `salted cod soup` — `AddDebuff` speed (à vérifier le prefab vanilla disponible), icône "Tropical bouillabaisse" (TO BE GIVEN)
-  - [ ] `spiky purée` — `AddDebuff("buff_attack")` (pattern spice chili), icône "Ceviche" (TO BE GIVEN)
-  - [ ] `roasted vegetables` — `AddDebuff("buff_playerabsorption")` (pattern spice garlic), icône "Feijoada" (TO BE GIVEN)
+  - [x] Preliminary: icons and images
+   - [x] Get the 5 non-DST icons and convert to .tex
+   - [x] Get the 5 non-DST icons and put put them in a zip `warly_dishes_food.zip`
+  - [x] `spicy burger` — `temperature = HOT_FOOD_BONUS_TEMP` (pattern `dragonchilisalad`), icône "Steamed ham sandwich" (TO BE GIVEN)
+    - [x] Prefab (`scripts/prefabs/warly_dishes.lua`), recette, stats, buff +40°C 480 s
+    - [x] STRINGS : `STRINGS.NAMES.SPICYBURGER`, description d'inspection, réplique de Warly (aucun texte défini actuellement → nom manquant probable en jeu)
+  - [ ] `sweet smoothie` — `AddDebuff("buff_workeffectiveness")` (pattern spice sucre/honey crystals), icône "Iced Tea". Create prefab, and strings
+  - [ ] `salted cod soup` — `AddDebuff` speed (à vérifier le prefab vanilla disponible), icône "Tropical bouillabaisse". Create prefab, and strings
+  - [ ] `spiky fruit rolls` — `AddDebuff("buff_attack")` (pattern spice chili), icône "Nettle rolls", code `spikyrolls`. Create prefab, and strings 
+  - [ ] `roasted vegetables` — `AddDebuff("buff_playerabsorption")` (pattern spice garlic), icône "Feijoada". Create prefab, and strings 
+  - [ ] `salted caramel crepes` — feeding, base `freshfruitcrepes` modifiée, icône `freshfruitcrepes`. Create prefab, and strings 
+  - [ ] `scary parmentier` — feeding, base `potatosouffle` modifiée, icône `potatosouffle`. Create prefab, and strings
 
 - [ ] **12. Bonus Warly sur ses plats exclusifs**
   - [ ] +15 faim : via `custom_stats_mod_fn` si le plat est dans la liste config

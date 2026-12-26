@@ -91,7 +91,7 @@ Pour le speech de refus : écouter l'event `"wonteatfood"` avec un guard sur `Ge
 
 → Dans les closures de `modmain.lua` (callbacks `AddPrefabPostInit`, listeners `ListenForEvent`...), utiliser **`GLOBAL.GetString(...)`** et non `GetString(...)`.
 
-Les tables globales simples comme `TUNING`, `STRINGS`, `FOODTYPE` sont accessibles directement. Les fonctions comme `GetString` nécessitent le préfixe `GLOBAL.`.
+`TUNING` est accessible directement, mais pas les autres globales : `GLOBAL.STRINGS`, `GLOBAL.FOODTYPE`, `GLOBAL.GetString`... (liste complète de l'environnement : `CreateEnvironment` dans `mods.lua`). Dans les fichiers de prefabs (`scripts/prefabs/`), tout est accessible sans préfixe.
 
 ### `require("warly_config")` dans les composants custom
 
@@ -402,8 +402,8 @@ GLOBAL.WARLY_CURRENT_CHEF = doer  -- OK car déclaré
 | Accès | Exemples |
 |-------|---------|
 | Direct (mod API) | `AddCookerRecipe`, `AddPrefabPostInit`, `AddComponentPostInit` |
-| Via `GLOBAL.` | `FOODTYPE`, `net_string`, `GetString` |
-| Direct (tables) | `TUNING`, `STRINGS`, `AllRecipes` |
+| Via `GLOBAL.` | `FOODTYPE`, `STRINGS`, `AllRecipes`, `net_string`, `GetString` |
+| Direct (tables) | `TUNING` |
 
 ### Durées des buffs vanilla vs mod
 
@@ -734,7 +734,7 @@ Un plat qui réutilise le build `cook_pot_food` de DST (comme `spicyburger`, tem
 
 | Aspect | Mécanisme | Risque de collision |
 |---|---|---|
-| Icône d'inventaire (slot) | `Asset("INV_IMAGE", name)` + `images/inventoryimages/<name>.tex`/`.xml` — fichier dédié au mod | Aucun — chemin propre au mod |
+| Icône d'inventaire (slot) | `Asset("ATLAS")` + `Asset("IMAGE")` + `RegisterInventoryItemAtlas` (voir session 14) — fichier dédié au mod | Aucun — chemin propre au mod |
 | Apparence "tenue en main" / dans la marmite | `AnimState:SetBuild(...)` + `OverrideSymbol(...)` sur un **build animé partagé** (`.zip` contenant `anim.bin` + `atlas-0.tex` + `build.bin`) | Réel — build potentiellement partagé entre mods et/ou DST |
 
 L'icône d'inventaire est donc toujours sûre à ajouter dès qu'un plat existe ; c'est l'apparence du build animé qui demande de la prudence.
@@ -747,8 +747,92 @@ Modifier/étendre directement le `cook_pot_food.zip` de DST a aussi été écart
 
 ### Décision retenue : build séparé, nom interne unique
 
-Pour donner une vraie apparence "tenue en main" à un plat 100% custom sans ces risques : construire un **build animé séparé avec un nom interne unique** (ex. `"warly_dishes_food"`), via `ktools` (https://github.com/nsimplex/ktools) :
-- `krane` : décompile/recompile `anim.bin`/`build.bin` (texte ↔ binaire)
-- `ktech` : convertit entre `.tex` (format texture Klei) et `.png`
+Pour donner une vraie apparence à un plat 100% custom sans ces risques : construire un **build animé séparé avec un nom interne unique** (`"warly_dishes_food"`). Fait en session 14, sans `ktools` : voir la section suivante.
 
-Pattern suivi du tutoriel Klei forum référencé dans `CLAUDE.md`. `ktools` n'est pas encore installé — reporté à une prochaine session.
+---
+
+## Session 14 — visuels des nouveaux plats : marche à suivre
+
+`ktools` et les Don't Starve Mod Tools ne sont pas nécessaires : deux petits scripts Python (dépendance : Pillow) suffisent.
+
+### Les deux visuels d'un plat
+
+| | Icône | Dessin du monde |
+|---|---|---|
+| Visible | Inventaire, HUD mémoire | Au sol, dans la marmite |
+| Fichier | `images/inventoryimages/<plat>.tex` + `.xml` | `anim/warly_dishes_food.zip` (un seul zip pour tous les plats) |
+| Script | `tools/png2ktex.py` | `tools/make_build.py` |
+
+`tools/ktex.py` contient l'encodage `.tex` commun aux deux. Les scripts ne sont pas utilisés par le jeu.
+
+**État** : les 5 plats aux images hors DST sont prêts (icône + dessin). Rien à régénérer, sauf pour changer ou ajouter une image. Les crepes et le parmentier réutiliseront les visuels vanilla.
+
+### Origine des dessins (`Ressources/zips/`, ignoré par git)
+
+| Plat | Zip source | Symbole d'origine |
+|---|---|---|
+| `spicyburger` | `DLC3/cook_pot_food_2.zip` | `steamedhamsandwich` |
+| `sweetsmoothie` | `DLC3/cook_pot_food_2.zip` | `icedtea` |
+| `spikyrolls` | `DLC3/cook_pot_food_2.zip` | `nettlelosange` |
+| `roastedvegetables` | `DLC3/cook_pot_food_2.zip` | `feijoada` |
+| `saltedcodsoup` | `DLC3/cook_pot_food.zip` | `tropicalbouillabaisse` |
+
+### Fabriquer le build
+
+Un build est un zip contenant `atlas-0.tex` (les pixels) et `build.bin` (nom interne, symboles, découpage). Chaque plat est un symbole de 2 images : posé au sol, puis flottant sur l'eau. Le script copie les symboles choisis dans un nouveau build, en les renommant avec l'id du plat. Syntaxe : `zip:ancien_symbole:nouveau_symbole`.
+
+Depuis la racine du projet :
+
+```bash
+D=Ressources/zips/DLC3
+python3 tools/make_build.py anim/warly_dishes_food.zip warly_dishes_food \
+  $D/cook_pot_food_2.zip:steamedhamsandwich:spicyburger \
+  $D/cook_pot_food_2.zip:icedtea:sweetsmoothie \
+  $D/cook_pot_food_2.zip:nettlelosange:spikyrolls \
+  $D/cook_pot_food_2.zip:feijoada:roastedvegetables \
+  $D/cook_pot_food.zip:tropicalbouillabaisse:saltedcodsoup
+```
+
+Le zip est recréé en entier : toujours lister **tous** les plats.
+
+### Fabriquer une icône
+
+```bash
+python3 tools/png2ktex.py Ressources/images/icons_64/spicyburger.png images/inventoryimages spicyburger
+```
+
+Entrée : PNG 64×64 à fond transparent. Les 5 PNG de `icons_64/` ont été tirés des dessins du build par un script ponctuel, non conservé.
+
+### Brancher les visuels dans le code
+
+`modmain.lua` (la ligne `ANIM` une seule fois, les autres pour chaque plat) :
+
+```lua
+Assets = {
+    Asset("ANIM", "anim/warly_dishes_food.zip"),
+    Asset("ATLAS", "images/inventoryimages/spicyburger.xml"),
+    Asset("IMAGE", "images/inventoryimages/spicyburger.tex"),
+}
+RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
+```
+
+Table recette (marmite) : `overridebuild = "warly_dishes_food"`. Pas besoin de `overridesymbolname`, car le symbole porte l'id du plat.
+
+Prefab (au sol) : la bank, donc l'animation, reste celle de DST.
+
+```lua
+inst.AnimState:SetBank("cook_pot_food")
+inst.AnimState:SetBuild("warly_dishes_food")
+inst.AnimState:OverrideSymbol("swap_food", "warly_dishes_food", "spicyburger")
+```
+
+### Pièges rencontrés
+
+- **`.tex` LaTeX vs Klei** : le premier `spicyburger.tex`, issu d'un convertisseur en ligne, était un document LaTeX. Un vrai `.tex` Klei commence par `KTEX` (`head -c 4 fichier.tex`).
+- **`Asset("INV_IMAGE", ...)` ne charge rien pour un mod** : `ShouldIgnoreResolve` (`mainfunctions.lua`) ignore ce type, et l'icône est ensuite cherchée dans les atlas vanilla. Utiliser `RegisterInventoryItemAtlas`.
+- **Mipmaps obligatoires** : sans les versions réduites de l'image dans le `.tex`, le rendu est pixelisé. Les scripts les génèrent. L'icône reste un peu pixelisée dans le HUD (affichée à 35 %, `ICON_SCALE`), jugé acceptable.
+- **Format `.tex`** : DXT5, alpha prémultiplié, image stockée à l'envers (ligne du bas en premier).
+
+### À vérifier avant publication
+
+Les dessins viennent des DLC de Don't Starve et appartiennent à Klei : vérifier que leurs règles de modding autorisent leur redistribution sur le Workshop.

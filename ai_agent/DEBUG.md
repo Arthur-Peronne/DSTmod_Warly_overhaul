@@ -46,9 +46,9 @@ Sur MacOS:
 > **Rappel alias** (défini dans `~/.zshrc`) :
 > ```bash
 > alias sync-warly='rsync -av --exclude=".*" --exclude=".git" --exclude=".gitignore" \
->   --exclude="Ressources" --exclude="ai_agent" --exclude="CLAUDE.md" \
->   /Users/arthurperonne/Documents/Perso_Arthur/code_perso/DSTmod_Warly_overhaul \
->   "/Users/arthurperonne/Library/Application Support/Steam/steamapps/common/Don't Starve Together/dontstarve_steam.app/Contents/mods/WARLY_Overhaul/"'
+>   --exclude="Ressources" --exclude="ai_agent" --exclude="CLAUDE.md" --exclude="tools" \
+>   /Users/arthurperonne/Documents/Perso_Arthur/code_perso/DSTmod_Warly_overhaul/ \
+>   "/Users/arthurperonne/Library/Application Support/Steam/steamapps/common/Don'\''t Starve Together/dontstarve_steam.app/Contents/mods/WARLY_Overhaul/"'
 > ```
 ---
 

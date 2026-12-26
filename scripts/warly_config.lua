@@ -29,7 +29,7 @@ WARLY_CONFIG = {
         "sweetsmoothie",      -- new
         "saltedcodsoup",      -- new
         -- Bonus dishes (combat)
-        "spikysalad",         -- new
+        "spikyrolls",         -- new
         "roastedvegetables",  -- new
         "voltgoatjelly", -- modified
     },

@@ -1,6 +1,7 @@
 local assets = {
     Asset("ANIM", "anim/cook_pot_food.zip"),
-    Asset("INV_IMAGE", "spicyburger"),
+    Asset("ANIM", "anim/warly_dishes_food.zip"),
+--    Asset("INV_IMAGE", "spicyburger"),
 }
 
 local prefabs = {
@@ -17,9 +18,10 @@ local function spicyburger_fn()
     MakeInventoryPhysics(inst)
 
     inst.AnimState:SetBank("cook_pot_food")
-    inst.AnimState:SetBuild("cook_pot_food")
+
+    inst.AnimState:SetBuild("warly_dishes_food")
     inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:OverrideSymbol("swap_food", "cook_pot_food", "monstertartare")
+    inst.AnimState:OverrideSymbol("swap_food", "warly_dishes_food", "spicyburger")
 
     inst:AddTag("preparedfood")
     inst:AddTag("masterfood")

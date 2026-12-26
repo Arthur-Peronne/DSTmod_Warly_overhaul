@@ -12,6 +12,12 @@ GLOBAL.WARLY_CURRENT_CHEF = nil
 PrefabFiles = {
     "warly_dishes",
 }
+Assets = {
+    Asset("ANIM", "anim/warly_dishes_food.zip"),
+    Asset("ATLAS", "images/inventoryimages/spicyburger.xml"),
+    Asset("IMAGE", "images/inventoryimages/spicyburger.tex"),
+}
+RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
 
 local _require = GLOBAL.require
 
@@ -625,7 +631,8 @@ end)
 
 local spicyburger = {
     name = "spicyburger",
-    overridesymbolname = "monstertartare",  -- icône empruntée dans la marmite pendant la cuisson
+--    overridesymbolname = "monstertartare",  -- icône empruntée dans la marmite pendant la cuisson
+    overridebuild = "warly_dishes_food",
     test = warly_only(function(cooker, names, tags)
         local pepper_count = (names.pepper or 0) + (names.pepper_cooked or 0)
         return pepper_count >= 2
@@ -645,3 +652,18 @@ local spicyburger = {
 }
 cooking.recipes["cookpot"]["spicyburger"] = spicyburger
 cooking.recipes["portablecookpot"]["spicyburger"] = spicyburger
+
+-- === STRINGS : new dishes ===
+-- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
+local STRINGS = GLOBAL.STRINGS
+
+local function AddDishStrings(prefab, name, generic_desc, warly_desc)
+    local key = string.upper(prefab)
+    STRINGS.NAMES[key] = name
+    STRINGS.CHARACTERS.GENERIC.DESCRIBE[key] = generic_desc
+    STRINGS.CHARACTERS.WARLY.DESCRIBE[key] = warly_desc
+end
+
+AddDishStrings("spicyburger", "Spicy Burger",
+    "My mouth is conducting a combustion experiment.",
+    "Street food, elevated. With a little fire, naturellement!")

@@ -71,6 +71,7 @@ Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N 
 Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 **Légende colonnes :**
+- **Code** : id du prefab en jeu, à utiliser en console (ex. `c_give("gazpacho")`). Les plats vanilla modifiés gardent leur id vanilla
 - **Type** : restriction diététique des personnages (Meat = Wurt ne peut pas manger, Veggie = Wigfrid ne peut pas manger, All = tout le monde peut manger)
 - **Exclusions** : Non-edible = twigs/rot interdits comme filler dans la recette ; / = pas de restriction filler
 
@@ -78,26 +79,24 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 #### A — Feeding dishes
 
-| Plat                  | Ingrédients                                    | Exclusions  | Type  | HP  | Faim | Sanité |
-|-----------------------|------------------------------------------------|-------------|-------|-----|------|--------|
-| Moqueca               | 1 fish value + 1 onion + 1 tomato              | Non-edible  | Meat  | +60 | +90  | +33    |
-| Salted caramel crepes | 1 dairy + 1 honey + 0.5 fruit value + 1 salt   | Non-edible  | Veggie| +50 | +50  | +50    |
-| Bone bouillon         | 2 bone shards + 1 onion                        | Non-edible  | Meat  | +32 | +150 | +5     |
-| Scary parmentier      | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
-| Monster tartare       | 2 toxic ingredients, including 1 monster meat  | Non-edible  | Meat  | -20 | +75  | -20    |
-
-NB: Monster tartare priority increased to 40 to prevail over every other Warly recipe
+| Plat                  | Code                  | Ingrédients                                    | Exclusions  | Type  | HP  | Faim | Sanité |
+|-----------------------|-----------------------|------------------------------------------------|-------------|-------|-----|------|--------|
+| Moqueca               | `moqueca`             | 1 fish value + 1 onion + 1 tomato              | Non-edible  | Meat  | +60 | +90  | +33    |
+| Salted caramel crepes | `saltedcaramelcrepes` | 1 dairy + 1 honey + 0.5 fruit value + 1 salt   | Non-edible  | Veggie| +50 | +50  | +50    |
+| Bone bouillon         | `bonesoup`            | 2 bone shards + 1 onion                        | Non-edible  | Meat  | +32 | +150 | +5     |
+| Scary parmentier      | `scaryparmentier`     | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
+| Monster tartare       | `monstertartare`      | 2 toxic ingredients, including 1 monster meat  | Non-edible  | Meat  | -20 | +75  | -20    |
 
 ---
 
 #### B — Status dishes (éléments)
 
-| Plat               | Ingrédients                       | Exclusions | Type  | HP  | Faim  | Sanité | Effet               | Durée  |
-|--------------------|-----------------------------------|------------|-------|-----|-------|--------|---------------------|--------|
-| Spicy burger       | 2 peppers + 1 meat value          | Non-edible | Meat  | +3  | +37.5 | +10    | +40°C               | 1 jour |
-| Asparagazpacho     | 2 asparagus + 2 ices              | Non-edible | Veggie| +3  | +25   | +10    | -40°C               | 1 jour |
-| Fish cordon bleu   | 2 frog legs + 1 fish value        | Non-edible | Meat  | +20 | +37.5 | -10    | Wetness immunity    | 1 jour |
-| Glowberry mousse   | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
+| Plat               | Code                  | Ingrédients                       | Exclusions | Type  | HP  | Faim  | Sanité | Effet               | Durée  |
+|--------------------|-----------------------|-----------------------------------|------------|-------|-----|-------|--------|---------------------|--------|
+| Spicy burger       | `spicyburger`         | 2 peppers + 1 meat value          | Non-edible | Meat  | +3  | +37.5 | +10    | +40°C               | 1 jour |
+| Asparagazpacho     | `gazpacho`            | 2 asparagus + 2 ices              | Non-edible | Veggie| +3  | +25   | +10    | -40°C               | 1 jour |
+| Fish cordon bleu   | `frogfishbowl`        | 2 frog legs + 1 fish value        | Non-edible | Meat  | +20 | +37.5 | -10    | Wetness immunity    | 1 jour |
+| Glowberry mousse   | `glowberrymousse`     | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
 
 NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
@@ -105,28 +104,28 @@ NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
 #### C — Status dishes (stats)
 
-| Plat        | Ingrédients                        | Exclusions | Type | HP | Faim | Sanité | Effet                     | Durée |
-|-------------|------------------------------------|------------|------|----|------|--------|---------------------------|-------|
-| Grim galette| 2 nightmare fuels + 1 vegetable value | /       | Veggie | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
+| Plat        | Code                  | Ingrédients                        | Exclusions | Type | HP | Faim | Sanité | Effet                     | Durée |
+|-------------|-----------------------|------------------------------------|------------|------|----|------|--------|---------------------------|-------|
+| Grim galette| `nightmarepie`        | 2 nightmare fuels + 1 vegetable value | /       | Veggie | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
 
 ---
 
 #### D — Bonus dishes (utility)
 
-| Plat           | Ingrédients                      | Exclusions | Type  | HP  | Faim  | Sanité | Effet                        | Durée  |
-|----------------|----------------------------------|------------|-------|-----|-------|--------|------------------------------|--------|
-| Sweet smoothie | 2 honeys + 2 ices                | Non-edible | Veggie| +5  | +15   | +10    | x2 damage sur ressources (arbres / rochers / structures) | 1 jour |
-| Salted cod soup| 2 salt crystals + 1 fish value   | Non-edible | Meat  | +15 | +37.5 | +5     | +10% movement speed          | 1 jour |
+| Plat           | Code                  | Ingrédients                      | Exclusions | Type  | HP  | Faim  | Sanité | Effet                        | Durée  |
+|----------------|-----------------------|----------------------------------|------------|-------|-----|-------|--------|------------------------------|--------|
+| Sweet smoothie | `sweetsmoothie`       | 2 honeys + 2 ices                | Non-edible | Veggie| +5  | +15   | +10    | x2 damage sur ressources (arbres / rochers / structures) | 1 jour |
+| Salted cod soup| `saltedcodsoup`       | 2 salt crystals + 1 fish value   | Non-edible | Meat  | +15 | +37.5 | +5     | +10% movement speed          | 1 jour |
 
 ---
 
 #### E — Bonus dishes (combat)
 
-| Plat                  | Ingrédients                         | Exclusions | Type  | HP  | Faim  | Sanité | Effet                             | Durée  |
-|-----------------------|-------------------------------------|------------|-------|-----|-------|--------|-----------------------------------|--------|
-| Spiky purée           | 3 cactus + 1 pomegranate            | Non-edible | Veggie| -3  | +25   | +10    | +20% damage given                 | 1 jour |
-| Roasted vegetables    | 2 garlics + 1 vegetable value       | Non-edible | Veggie| +15 | +25   | +5     | -20% damage taken                 | 1 jour |
-| Volt goat chaud-froid | 1 volt goat horn + 1 honey + 1 ice  | /          | All   | +3  | +37.5 | +5     | electric damage | 1 jour |
+| Plat                  | Code                  | Ingrédients                         | Exclusions | Type  | HP  | Faim  | Sanité | Effet                             | Durée  |
+|-----------------------|-----------------------|-------------------------------------|------------|-------|-----|-------|--------|-----------------------------------|--------|
+| Spiky fruit rolls           | `spikyrolls`          | 3 cactus + 1 pomegranate            | Non-edible | Veggie| -3  | +25   | +10    | +20% damage given                 | 1 jour |
+| Roasted vegetables    | `roastedvegetables`   | 2 garlics + 1 vegetable value       | Non-edible | Veggie| +15 | +25   | +5     | -20% damage taken                 | 1 jour |
+| Volt goat chaud-froid | `voltgoatjelly`       | 1 volt goat horn + 1 honey + 1 ice  | /          | All   | +3  | +37.5 | +5     | electric damage | 1 jour |
 
 ---
 
