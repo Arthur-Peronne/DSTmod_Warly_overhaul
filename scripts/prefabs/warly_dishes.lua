@@ -126,7 +126,18 @@ local spikyrolls = {
     buff = "buff_attack",                           -- +20% damage dealt
 }
 
+local roastedvegetables = {
+    name = "roastedvegetables",
+    foodtype = FOODTYPE.VEGGIE,
+    health = TUNING.HEALING_MOREMEDSMALL,           -- 15
+    hunger = TUNING.CALORIES_MED,                   -- 25
+    sanity = TUNING.SANITY_TINY,                    -- 5
+    perishtime = TUNING.PERISH_FASTISH,             -- 8 days
+    buff = "buff_playerabsorption",                 -- -20% damage taken
+}
+
 return MakeDish(spicyburger),
     MakeDish(sweetsmoothie),
     MakeDish(saltedcodsoup),
-    MakeDish(spikyrolls)
+    MakeDish(spikyrolls),
+    MakeDish(roastedvegetables)

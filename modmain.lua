@@ -25,11 +25,14 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/saltedcodsoup.tex"),
     Asset("ATLAS", "images/inventoryimages/spikyrolls.xml"),
     Asset("IMAGE", "images/inventoryimages/spikyrolls.tex"),
+    Asset("ATLAS", "images/inventoryimages/roastedvegetables.xml"),
+    Asset("IMAGE", "images/inventoryimages/roastedvegetables.tex"),
 }
 RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/sweetsmoothie.xml", "sweetsmoothie.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/saltedcodsoup.xml", "saltedcodsoup.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/spikyrolls.xml", "spikyrolls.tex")
+RegisterInventoryItemAtlas("images/inventoryimages/roastedvegetables.xml", "roastedvegetables.tex")
 
 local _require = GLOBAL.require
 
@@ -736,6 +739,35 @@ local spikyrolls = {
 cooking.recipes["cookpot"]["spikyrolls"] = spikyrolls
 cooking.recipes["portablecookpot"]["spikyrolls"] = spikyrolls
 
+-- ─── roastedvegetables ───────────────────────────────────────────────────────
+
+-- Vanilla value is 1/3; also applies to garlic-spiced foods
+TUNING.BUFF_PLAYERABSORPTION_MODIFIER = 0.2
+
+local roastedvegetables = {
+    name = "roastedvegetables",
+    overridebuild = "warly_dishes_food",
+    test = warly_only(function(cooker, names, tags)
+        local garlic = (names.garlic or 0) + (names.garlic_cooked or 0)
+        -- Garlic itself counts as 1 veggie: 2 garlics + 1 veggie value = 3
+        return garlic >= 2
+            and tags.veggie and tags.veggie >= 3
+            and not tags.inedible
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = TUNING.HEALING_MOREMEDSMALL,
+    hunger = TUNING.CALORIES_MED,
+    sanity = TUNING.SANITY_TINY,
+    perishtime = TUNING.PERISH_MED,
+    cooktime = 1,
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["roastedvegetables"] = roastedvegetables
+cooking.recipes["portablecookpot"]["roastedvegetables"] = roastedvegetables
+
 
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
@@ -758,7 +790,7 @@ AddDishStrings("sweetsmoothie", "Sweet Smoothie",
 
 AddDishStrings("saltedcodsoup", "Salted Cod Soup",
     "A saline solution to hunger.",
-    "Salt and sea, simmered to perfection.")
+    "It feels like surfing a never-ending wave!")
 
 STRINGS.CHARACTERS.GENERIC.ANNOUNCE_ATTACH_BUFF_WARLY_SPEED = "My legs feel lighter!"
 STRINGS.CHARACTERS.GENERIC.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Back to a normal walking pace."
@@ -768,3 +800,7 @@ STRINGS.CHARACTERS.WARLY.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Ah, back to a slow 
 AddDishStrings("spikyrolls", "Spiky Fruit Rolls",
     "It bites back.",
     "Mind the thorns. They are part of the experience!")
+
+AddDishStrings("roastedvegetables", "Roasted Vegetables",
+    "Armor from the inside.",
+    "This fortifying garlic makes me invicible!")
