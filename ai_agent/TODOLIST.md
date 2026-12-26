@@ -149,10 +149,8 @@
 
 - [ ] **19. Modifier les phrases de Warly**
   - [x] ~~Phrases sur les plats vanilla~~ (SAME_OLD liés aux occurrences — fait en Phase 2)
-  - [ ] Phrases sur les plats exclusifs (speech positif à la première dégustation)
-  - [ ] Phrases sur les plats refusés (message spécifique au refus dur — Phase 2 étape 7)
-  - [ ] Phrases sur les objets (Portable Crock Pot, Chef Pouch)
-  - [ ] Phrases sur les situations / faim (faim critique)
+  - [x] Phrases sur les nouveaux plats (fait en étape 11) 
+  - [ ] Phrases sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes
 
 --- 
 

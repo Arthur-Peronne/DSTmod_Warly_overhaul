@@ -12,12 +12,16 @@ GLOBAL.WARLY_CURRENT_CHEF = nil
 PrefabFiles = {
     "warly_dishes",
 }
+
 Assets = {
     Asset("ANIM", "anim/warly_dishes_food.zip"),
     Asset("ATLAS", "images/inventoryimages/spicyburger.xml"),
     Asset("IMAGE", "images/inventoryimages/spicyburger.tex"),
+    Asset("ATLAS", "images/inventoryimages/sweetsmoothie.xml"),
+    Asset("IMAGE", "images/inventoryimages/sweetsmoothie.tex"),
 }
 RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
+RegisterInventoryItemAtlas("images/inventoryimages/sweetsmoothie.xml", "sweetsmoothie.tex")
 
 local _require = GLOBAL.require
 
@@ -653,6 +657,29 @@ local spicyburger = {
 cooking.recipes["cookpot"]["spicyburger"] = spicyburger
 cooking.recipes["portablecookpot"]["spicyburger"] = spicyburger
 
+-- ─── sweetsmoothie ───────────────────────────────────────────────────────────
+local sweetsmoothie = {
+    name = "sweetsmoothie",
+    overridebuild = "warly_dishes_food",
+    test = warly_only(function(cooker, names, tags)
+        return names.honey and names.honey >= 2
+            and names.ice and names.ice >= 2
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = 5,
+    hunger = 15,
+    sanity = TUNING.SANITY_SMALL,
+    perishtime = TUNING.PERISH_FASTISH,
+    cooktime = 0.5,
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["sweetsmoothie"] = sweetsmoothie
+cooking.recipes["portablecookpot"]["sweetsmoothie"] = sweetsmoothie
+
+
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
 local STRINGS = GLOBAL.STRINGS
@@ -667,3 +694,7 @@ end
 AddDishStrings("spicyburger", "Spicy Burger",
     "My mouth is conducting a combustion experiment.",
     "Street food, elevated. With a little fire, naturellement!")
+
+AddDishStrings("sweetsmoothie", "Sweet Smoothie",
+    "Liquid motivation, now with a straw.",
+    "Chilled, sweet, and ready for a hard day's work!")

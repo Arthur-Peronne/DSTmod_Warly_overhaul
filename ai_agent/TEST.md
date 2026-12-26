@@ -160,3 +160,17 @@ Setup recommandé : nouvelle partie (ou save existante), Warly, `c_announce()` e
 - [x] Pas de crash lors d'un cycle complet : cuisiner → manger → refuser → sauvegarder → recharger
 - [x] Mod compatible avec au moins un autre mod HUD courant (Combined Status) sans conflit visuel majeur
 - [x] Jouer un autre personnage que Warly dans la même partie : aucun comportement du mod ne s'applique à lui (pas de mémoire FIFO, pas de HUD, plats exclusifs non cuisinables)
+
+### 9. Checks nouveau plat
+
+**Cuisine**
+- [ ] La recette marche, dans le cookpot normal et le portable cookpot
+- [ ] Un ingrédient interdit (ex. twigs) empêche le plat de sortir
+**Visuels et textes**
+- [ ] Dessin correct dans la marmite et au sol
+- [ ] Icône correcte dans l'inventaire et dans le HUD
+- [ ] Nom au survol et réplique de Warly (Option + clic gauche)
+**Consommation**
+- [ ] Vie / faim / sanité conformes à CONTENT.md
+- [ ] L'effet fonctionne et dure 1 jour (480 s)
+- [ ] Manger le plat plusieurs fois réduit ses stats (mémoire FIFO)
