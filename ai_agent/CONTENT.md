@@ -89,7 +89,15 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 
 ---
 
-#### B — Status dishes (éléments)
+#### B — Status dishes (stats)
+
+| Plat        | Code                  | Ingrédients                        | Exclusions | Type | HP | Faim | Sanité | Effet                     | Durée |
+|-------------|-----------------------|------------------------------------|------------|------|----|------|--------|---------------------------|-------|
+| Grim galette| `nightmarepie`        | 2 nightmare fuels + 1 vegetable value | /       | Veggie | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
+
+---
+
+#### C — Status dishes (éléments)
 
 | Plat               | Code                  | Ingrédients                       | Exclusions | Type  | HP  | Faim  | Sanité | Effet               | Durée  |
 |--------------------|-----------------------|-----------------------------------|------------|-------|-----|-------|--------|---------------------|--------|
@@ -99,14 +107,6 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Glowberry mousse   | `glowberrymousse`     | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
 
 NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
-
----
-
-#### C — Status dishes (stats)
-
-| Plat        | Code                  | Ingrédients                        | Exclusions | Type | HP | Faim | Sanité | Effet                     | Durée |
-|-------------|-----------------------|------------------------------------|------------|------|----|------|--------|---------------------------|-------|
-| Grim galette| `nightmarepie`        | 2 nightmare fuels + 1 vegetable value | /       | Veggie | +5 | +25  | +5     | Swap HP ↔ Sanité (instantané) | /  |
 
 ---
 
@@ -173,7 +173,8 @@ Valeurs par défaut : 0.75 / 0.50 / 0.25 / 0.00.
 Options: 0.00, 0.05, 0.10, 0.15, ......, 0.95, 1.00 pour chacune des 4 valeurs 
 
 ### Position verticale du HUD mémoire (`hud_y_offset`)
-Décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
+ON/OFF
+Et décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
 Options : 80 / 100 / 116 (défaut) / 140 / 160 / 200.
 
 ### Durée des effets pour Warly (toggle ON/OFF)

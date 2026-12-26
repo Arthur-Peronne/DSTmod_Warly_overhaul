@@ -7,7 +7,10 @@ WARLY_CONFIG = {
     MEMORY_DAY_THRESHOLDS = { 35, 70 },
     MEMORY_SIZES          = { 2, 3, 4 },
 
-    -- Buff duration multiplier for Warly's exclusive dishes (configurable)
+    -- Extra hunger for Warly on exclusive dishes (before the memory penalty)
+    HUNGER_BONUS = 15,
+
+    -- Buff duration multiplier for Warly (overwritten by the "buff_duration" mod option)
     BUFF_DURATION_BONUS = 1.5,
 
     -- List of Warly's exclusive dishes (for the +15 hunger bonus)
@@ -41,3 +44,15 @@ WARLY_CONFIG = {
     },
 
 }
+
+-- Lookup table: IS_EXCLUSIVE["moqueca"] == true
+WARLY_CONFIG.IS_EXCLUSIVE = {}
+for _, dish in ipairs(WARLY_CONFIG.EXCLUSIVE_DISHES) do
+    WARLY_CONFIG.IS_EXCLUSIVE[dish] = true
+end
+
+-- One day for everybody, longer for Warly
+function WARLY_CONFIG.GetEffectDuration(eater)
+    local bonus = eater.prefab == "warly" and WARLY_CONFIG.BUFF_DURATION_BONUS or 1
+    return TUNING.TOTAL_DAY_TIME * bonus
+end

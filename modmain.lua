@@ -9,6 +9,7 @@ GLOBAL.WARLY_MULTIPLIERS_OPTION = {
     GetModConfigData("multiplier_4"),
 }
 GLOBAL.WARLY_CURRENT_CHEF = nil
+GLOBAL.WARLY_CONFIG.BUFF_DURATION_BONUS = GetModConfigData("buff_duration")
 
 PrefabFiles = {
     "warly_dishes",
@@ -74,11 +75,20 @@ AddPrefabPostInit("warly", function(inst)
 
 
         -- Dish multiplier
+--        inst.components.eater.custom_stats_mod_fn = function(i, hp, hunger, sanity, food, feeder)
+--            local mult = i.components.warly_foodmemory:GetMultiplier(food.prefab)
+--            return hp * mult, hunger * mult, sanity * mult
+--        end
         inst.components.eater.custom_stats_mod_fn = function(i, hp, hunger, sanity, food, feeder)
             local mult = i.components.warly_foodmemory:GetMultiplier(food.prefab)
+            if GLOBAL.WARLY_CONFIG.IS_EXCLUSIVE[food.prefab] then
+                -- "hunger" already includes the freshness penalty: apply the same one to the bonus
+                local freshness = hunger / food.components.edible.hungervalue
+                hunger = hunger + GLOBAL.WARLY_CONFIG.HUNGER_BONUS * freshness
+            end
             return hp * mult, hunger * mult, sanity * mult
         end
-
+        
         -- Refuse to eat if the food multiplier is 0 (4 occurrences in queue)
         local original_prefers = inst.components.eater.PrefersToEat
         inst.components.eater.PrefersToEat = function(self, food)
@@ -420,7 +430,8 @@ AddPrefabPostInit("frogfishbowl", function(inst)
             local buff = eater.components.debuffable
                 and eater.components.debuffable:GetDebuff("buff_moistureimmunity")
             if buff ~= nil and buff.components.timer ~= nil then
-                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+--                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+                buff.components.timer:SetTimeLeft("buffover", GLOBAL.WARLY_CONFIG.GetEffectDuration(eater))
             end
         end
     end
@@ -460,11 +471,21 @@ cooking.recipes["portablecookpot"]["gazpacho"] = gazpacho
 
 -- The prefab reads its edible values from the vanilla preparedfoods_warly table,
 -- not from cooking.recipes: override the duration on the instance itself.
+-- AddPrefabPostInit("gazpacho", function(inst)
+--     if inst.components.edible then
+--         inst.components.edible.temperatureduration = TUNING.TOTAL_DAY_TIME
+--     end
+-- end)
 AddPrefabPostInit("gazpacho", function(inst)
     if inst.components.edible then
-        inst.components.edible.temperatureduration = TUNING.TOTAL_DAY_TIME
+        local orig = inst.components.edible.oneaten
+        inst.components.edible.oneaten = function(item, eater)
+            if orig then orig(item, eater) end
+            item.components.edible.temperatureduration = GLOBAL.WARLY_CONFIG.GetEffectDuration(eater)
+        end
     end
 end)
+
 
 -- ─── nightmarepie (grim galette) ─────────────────────────────────────────────
 -- Nouvelle recette : 2 nightmare fuels + 1 valeur végétale (vs vanilla : 2 NF + potato + onion)
@@ -550,7 +571,8 @@ AddPrefabPostInit("voltgoatjelly", function(inst)
             local buff = eater.components.debuffable
                 and eater.components.debuffable:GetDebuff("buff_electricattack")
             if buff ~= nil and buff.components.timer ~= nil then
-                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+--                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
+                buff.components.timer:SetTimeLeft("buffover", GLOBAL.WARLY_CONFIG.GetEffectDuration(eater))
             end
         end
     end
@@ -593,7 +615,8 @@ AddPrefabPostInit("glowberrymousse", function(inst)
     inst.components.edible.oneaten = function(item, eater)
         if orig_oneaten then orig_oneaten(item, eater) end
         if eater.wormlight ~= nil and eater.wormlight.components.spell ~= nil then
-            local duration = TUNING.TOTAL_DAY_TIME
+--            local duration = TUNING.TOTAL_DAY_TIME
+            local duration = GLOBAL.WARLY_CONFIG.GetEffectDuration(eater)
             eater.wormlight.components.spell.duration = duration
 
             local fx = eater.wormlight.fx

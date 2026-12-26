@@ -99,12 +99,14 @@
   - [x] `salted cod soup` — `AddDebuff` speed (à vérifier le prefab vanilla disponible), icône "Tropical bouillabaisse". Create prefab, and strings
   - [x] `spiky fruit rolls` — `AddDebuff("buff_attack")` (pattern spice chili), icône "Nettle rolls", code `spikyrolls`. Create prefab, and strings 
   - [x] `roasted vegetables` — `AddDebuff("buff_playerabsorption")` (pattern spice garlic), icône "Feijoada". Create prefab, and strings 
-  - [ ] `salted caramel crepes` — feeding, base `freshfruitcrepes` modifiée, icône `freshfruitcrepes`. Create prefab, and strings 
-  - [ ] `scary parmentier` — feeding, base `potatosouffle` modifiée, icône `potatosouffle`. Create prefab, and strings
+  - [x] `salted caramel crepes` — feeding, base `freshfruitcrepes` modifiée, icône `freshfruitcrepes`. Create prefab, and strings 
+  - [x] `scary parmentier` — feeding, base `potatosouffle` modifiée, icône `potatosouffle`. Create prefab, and strings
 
-- [ ] **12. Bonus Warly sur ses plats exclusifs**
-  - [ ] +15 faim : via `custom_stats_mod_fn` si le plat est dans la liste config
-  - [ ] x1.5 durée des effets : via `AddPrefabPostInit` sur chaque plat — wrapper `edible.oneaten` (pas `oneatenfn` !) → `debuffable:GetDebuff(name)` → `timer:SetTimeLeft("buffover", duration * 1.5)` (pattern établi en étape 10 pour frogfishbowl et voltgoatjelly)
+- [x] **12. Bonus Warly sur ses plats exclusifs**
+  - [x] +15 faim : via `custom_stats_mod_fn` si le plat est dans la liste config
+  - [x] x1.5 durée des effets : via `AddPrefabPostInit` sur chaque plat — wrapper `edible.oneaten` (pas `oneatenfn` !) → `debuffable:GetDebuff(name)` → `timer:SetTimeLeft("buffover", duration * 1.5)` (pattern établi en étape 10 pour frogfishbowl et voltgoatjelly)
+  - [x] Tests autre perso : pas bonus faim sur plats spéciaux Warly, pas bonus durée sur plats spéciaux Warly
+  - [x] durée des effets en option du mod : 1.0, 1.5 (default) ou 2.0
 
 - [ ] **13. Toggle plats mangeables par tous**
   - [ ] Retirer la restriction Wigfrid/Wurt sur les plats Veggie/Meat
@@ -115,6 +117,7 @@
 
 - [ ] **14. Chef Pouch**
   - [ ] Container 8 slots, spoilage x0.5, équipable uniquement par Warly
+  - [ ] Autre perso : incapable de craft et équiper chef pouch
 
 - [ ] **15. Portable Crock Pot**
   - [ ] Vérifier ce que vanilla fournit déjà (`portablecookpot_item`)
@@ -122,7 +125,7 @@
   - [ ] Portable cookpot : ouvrir + cuisiner les recettes normales ouverts à tous (recettes exclusives Warly toujours bloquées via `warly_only`)
     - Craft, pose (deploy) et démontage (dismantle) restent réservés à Warly (`masterchef`)
     - Piste : retirer le tag `mastercookware` du prefab `portablecookpot` (débloque RUMMAGE/STORE dans `actions.lua` et COOK dans `componentactions.lua` stewer), puis re-bloquer le démontage via `inst.candismantle = function(inst, doer) return doer:HasTag("masterchef") end` (vérifié par `componentactions.lua` portablestructure). Craft (`builder_tag`) et pose (`deployable.restrictedtag`) ne dépendent pas de ce tag → inchangés
-  
+
 - [ ] **16. Objects de départ**
   - [ ] Mettre citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
   - [ ] Remettre dans les items de départ (remplace la liste vide de l'étape 2)
@@ -138,6 +141,7 @@
   - [ ] Création de la table de mémoire des plats cuisinés depuis le début sur ce monde
   - [ ] Implémentation formule hasard 1/2/3/4/5 plats à expérience sur ce plat max
   - [ ] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
+  - [ ] Autre perso : pas de possibilité de dupliquer plats crockpot
 
 - [ ] **18. Option mod pour la duplication**
   - [ ] Implémenter option avec 10/20/default/100
@@ -152,15 +156,22 @@
   - [x] Phrases sur les nouveaux plats (fait en étape 11) 
   - [ ] Phrases sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes
 
+
+## Phase 8 — Tests finaux 
+
+- [ ] **20. Tests**
+  - [ ] Autre tests nécessaires ?
+
+
 --- 
 
-# Phase 8 - présentation du mod, visuels
+# Phase 9 - présentation du mod, visuels
 
-- [ ] **20. Visuels généraux**
+- [ ] **21. Visuels généraux**
   - [ ] Icône du mod dans la modlist DST
   - [ ] Icone du mod sur Steam --> différent ?
 
-- [ ] **21. Informations**
+- [ ] **22. Informations**
   - [ ] Document word sur toutes les modifs du mod (repas simplifié)
   - [ ] Document word/excel sur les modifs de repas détaillées
   - [ ] Visuels pour chaque recette

@@ -42,7 +42,7 @@ local MULTIPLIER_OPTIONS = {
 configuration_options = {
     {
         name    = "memory_size",
-        label   = "Food Memory Size",
+        label   = "Food memory size",
         options = {
             {description = "Default (2/3/4)", data = "default"},
             {description = "Fixed: 2",        data = 2},
@@ -53,25 +53,25 @@ configuration_options = {
     },
     {
         name    = "multiplier_1",
-        label   = "Memory Multiplier (1st repeat)",
+        label   = "Memory multiplier (1st repeat)",
         options = MULTIPLIER_OPTIONS,
         default = 0.75,
     },
     {
         name    = "multiplier_2",
-        label   = "Memory Multiplier (2nd repeat)",
+        label   = "Memory multiplier (2nd repeat)",
         options = MULTIPLIER_OPTIONS,
         default = 0.50,
     },
     {
         name    = "multiplier_3",
-        label   = "Memory Multiplier (3rd repeat)",
+        label   = "Memory multiplier (3rd repeat)",
         options = MULTIPLIER_OPTIONS,
         default = 0.25,
     },
     {
         name    = "multiplier_4",
-        label   = "Memory Multiplier (4th repeat)",
+        label   = "Memory multiplier (4th repeat)",
         options = MULTIPLIER_OPTIONS,
         default = 0.00,
     },
@@ -85,16 +85,27 @@ configuration_options = {
     default = true,
     },
     {
-        name    = "hud_y_offset",
-        label   = "Food Memory HUD position",
-        options = {
-            {description = "Very high (80)",    data = 80},
-            {description = "High (100)",        data = 100},
-            {description = "Default (116)",     data = 116},
-            {description = "Low (140)",         data = 140},
-            {description = "Very low (160)",    data = 160},
-            {description = "Lowest (200)",      data = 200},
-        },
-        default = 116,
+    name    = "hud_y_offset",
+    label   = "Food memory HUD position",
+    options = {
+        {description = "Very high (80)",    data = 80},
+        {description = "High (100)",        data = 100},
+        {description = "Default (116)",     data = 116},
+        {description = "Low (140)",         data = 140},
+        {description = "Very low (160)",    data = 160},
+        {description = "Lowest (200)",      data = 200},
+    },
+    default = 116,
+    },
+    {
+    name    = "buff_duration",
+    label   = "Warly dish effect duration",
+    hover   = "Duration of exclusive dish effects when eaten by Warly (1 day for other characters)",
+    options = {
+        {description = "x1.0 (1 day)",    data = 1.0},
+        {description = "x1.5 (1.5 days)", data = 1.5},
+        {description = "x2.0 (2 days)",   data = 2.0},
+    },
+    default = 1.5,
     },
 }
