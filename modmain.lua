@@ -23,10 +23,13 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/sweetsmoothie.tex"),
     Asset("ATLAS", "images/inventoryimages/saltedcodsoup.xml"),
     Asset("IMAGE", "images/inventoryimages/saltedcodsoup.tex"),
+    Asset("ATLAS", "images/inventoryimages/spikyrolls.xml"),
+    Asset("IMAGE", "images/inventoryimages/spikyrolls.tex"),
 }
 RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/sweetsmoothie.xml", "sweetsmoothie.tex")
 RegisterInventoryItemAtlas("images/inventoryimages/saltedcodsoup.xml", "saltedcodsoup.tex")
+RegisterInventoryItemAtlas("images/inventoryimages/spikyrolls.xml", "spikyrolls.tex")
 
 local _require = GLOBAL.require
 
@@ -710,6 +713,29 @@ local saltedcodsoup = {
 cooking.recipes["cookpot"]["saltedcodsoup"] = saltedcodsoup
 cooking.recipes["portablecookpot"]["saltedcodsoup"] = saltedcodsoup
 
+-- ─── spikyrolls ──────────────────────────────────────────────────────────────
+local spikyrolls = {
+    name = "spikyrolls",
+    overridebuild = "warly_dishes_food",
+    test = warly_only(function(cooker, names, tags)
+        local cactus = (names.cactus_meat or 0) + (names.cactus_meat_cooked or 0)
+        return cactus >= 3
+            and (names.pomegranate or names.pomegranate_cooked)
+    end),
+    priority = 30,
+    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    health = -TUNING.HEALING_SMALL,
+    hunger = TUNING.CALORIES_MED,
+    sanity = TUNING.SANITY_SMALL,
+    perishtime = TUNING.PERISH_MED,
+    cooktime = 1,
+    weight = 1,
+    tags = {"masterfood"},
+    cookbook_category = "portablecookpot",
+}
+cooking.recipes["cookpot"]["spikyrolls"] = spikyrolls
+cooking.recipes["portablecookpot"]["spikyrolls"] = spikyrolls
+
 
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
@@ -738,3 +764,7 @@ STRINGS.CHARACTERS.GENERIC.ANNOUNCE_ATTACH_BUFF_WARLY_SPEED = "My legs feel ligh
 STRINGS.CHARACTERS.GENERIC.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Back to a normal walking pace."
 STRINGS.CHARACTERS.WARLY.ANNOUNCE_ATTACH_BUFF_WARLY_SPEED = "Fast food, in the best sense!"
 STRINGS.CHARACTERS.WARLY.ANNOUNCE_DETACH_BUFF_WARLY_SPEED = "Ah, back to a slow simmer."
+
+AddDishStrings("spikyrolls", "Spiky Fruit Rolls",
+    "It bites back.",
+    "Mind the thorns. They are part of the experience!")

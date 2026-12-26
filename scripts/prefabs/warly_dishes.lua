@@ -116,6 +116,17 @@ local saltedcodsoup = {
     buff = "buff_warly_speed",                      -- +10% movement speed
 }
 
+local spikyrolls = {
+    name = "spikyrolls",
+    foodtype = FOODTYPE.VEGGIE,
+    health = -TUNING.HEALING_SMALL,                 -- -3
+    hunger = TUNING.CALORIES_MED,                   -- 25
+    sanity = TUNING.SANITY_SMALL,                   -- 10
+    perishtime = TUNING.PERISH_MED,                 -- 10 days
+    buff = "buff_attack",                           -- +20% damage dealt
+}
+
 return MakeDish(spicyburger),
     MakeDish(sweetsmoothie),
-    MakeDish(saltedcodsoup)
+    MakeDish(saltedcodsoup),
+    MakeDish(spikyrolls)
