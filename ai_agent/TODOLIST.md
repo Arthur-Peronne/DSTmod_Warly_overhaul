@@ -118,9 +118,9 @@
 
 ## Phase 5 — Items spéciaux et départ
 
-- [ ] **14. Chef Pouch**
-  - [ ] Container 8 slots, spoilage x0.5, équipable uniquement par Warly
-  - [ ] Autre perso : incapable de craft et équiper chef pouch
+- [x] **14. Chef Pouch**
+  - [x] Container 8 slots, spoilage x0.5, équipable uniquement par Warly
+  - [x] Autre perso : incapable de craft et équiper chef pouch
 
 - [ ] **15. Portable Crock Pot**
   - [ ] Vérifier ce que vanilla fournit déjà (`portablecookpot_item`)
@@ -152,23 +152,21 @@
 
 ---
 
-## Phase 7 — Dialogues de Warly
+## Phase 7 — Tests finaux
 
-- [ ] **19. Modifier les phrases de Warly**
+- [ ] **19. Tests divers**
   - [x] ~~Phrases sur les plats vanilla~~ (SAME_OLD liés aux occurrences — fait en Phase 2)
   - [x] Phrases sur les nouveaux plats (fait en étape 11) 
-  - [ ] Phrases sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes
+  - [ ] Phrases de Warly sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes ?
+  - [ ] Autre tests nécessaires pour le mod en général ?
 
-
-## Phase 8 — Tests finaux 
-
-- [ ] **20. Tests**
-  - [ ] Autre tests nécessaires ?
-
+- [ ] **20. Test final en jeu**
+  - [ ] Jouer 1 à 2 années complètes avec Warly
+  - [ ] Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
 
 --- 
 
-# Phase 9 - présentation du mod, visuels
+# Phase 8 - présentation du mod, visuels
 
 - [ ] **21. Images pour le mod**
   - [ ] Icône du mod dans la modlist DST

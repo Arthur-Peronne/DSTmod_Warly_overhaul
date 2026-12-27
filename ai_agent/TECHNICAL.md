@@ -11,7 +11,6 @@ scripts/
   prefabs/
     warly_dishes.lua                 ← 15 plats exclusifs
     warly_portablecrockpot.lua       ← portable crock pot modifié
-    warly_chefpouch.lua              ← chef pouch
 ```
 
 **Principe :** ne pas modifier les composants vanilla (`foodmemory.lua`, `eater.lua`) — créer des composants propres pour Warly et hooker les comportements existants.
@@ -146,8 +145,8 @@ Workflow : modifier le code → `sync-warly` → recharger le monde (`Ctrl+L` ou
 ### 5. `scripts/prefabs/spicepack.lua`
 - Sac à dos craftable de Warly pour transporter ses épices (slot BODY, container 2×3)
 - Tag `foodpreserver` — ralentit la dégradation alimentaire
-- Build `swap_chefpack` — même visuel que notre futur Chef Pouch
-- → Base du Chef Pouch du mod (étape 14) : voir « Chef Pouch — repères vanilla » en fin de fichier
+- Build `swap_chefpack` — c'est le visuel du Chef Pouch
+- → Base du Chef Pouch du mod : voir « Chef Pouch (étape 14) » en fin de fichier
 
 ### 6. `scripts/components/wisecracker.lua`
 - Composant qui gère **tous les dialogues automatiques** de Warly (et des autres personnages)
@@ -901,21 +900,40 @@ Les recettes sont écrites directement dans `cooking.recipes`, sans passer par `
 
 ---
 
-## Chef Pouch — repères vanilla (étape 14, lecture du code seulement)
+## Chef Pouch (étape 14)
 
-Le prefab vanilla `spicepack` s'appelle déjà « Chef Pouch » en jeu. Sa recette est bloquée par le mod (`builder_tag = "nobody"`, `modmain.lua`).
+Le prefab vanilla `spicepack` s'appelle déjà « Chef Pouch » en jeu. Pas de nouveau prefab : le mod le modifie depuis `modmain.lua`. Testé en jeu avec Warly et un autre personnage.
 
-| | Vanilla (`spicepack`) | Cible (CONTENT.md) |
+| | Vanilla | Mod | Comment |
+|---|---|---|---|
+| Emplacements | 6 | 8 | `containers.params.spicepack = containers.params.backpack` |
+| Vitesse de pourrissement | ×0.75 (tag `foodpreserver`) | ×0.5 | composant `preserver`, `SetPerishRateMultiplier(0.5)` |
+| Coût | 4 `cutgrass`, 4 `twigs`, 2 `nitre` | 4 `cutgrass`, 4 `twigs`, 1 `manrabbit_tail` (bunny puff) | remplacement de `AllRecipes["spicepack"].ingredients` |
+| Fabrication | Warly | Warly | `builder_tag = "masterchef"` vanilla, inchangé |
+| Équipement | tout le monde | Warly | `equippable.restrictedtag = "masterchef"` |
+
+### Points à retenir
+
+- **Emplacements : serveur et client.** Le serveur stocke les objets, le client dessine le panneau. La ligne `containers.params` est donc hors de tout garde `ismastersim`. Le nombre de cases est déduit de `#slotpos`. Klei fait de même pour `icepack`.
+- **Table partagée** : `params.spicepack` et `params.backpack` sont la même table. Modifier l'une modifie l'autre (et `icepack`).
+- **Panneau 2x4** : `Asset("ANIM", "anim/ui_backpack_2x4.zip")` est déclaré dans `Assets`, car `spicepack` ne déclare que son panneau 2x3. Le fichier vient de DST, rien à copier.
+- **`preserver` remplace `foodpreserver`** : `perishable.lua` ignore le tag quand le composant est présent. Le tag peut donc rester sur l'objet. `PERISH_FOOD_PRESERVER_MULT` n'est pas modifié, car il est global.
+- **Sac posé au sol** : d'après le code, un autre joueur peut toujours le fouiller, comme en vanilla. Seuls la fabrication et l'équipement sont réservés à Warly.
+
+### Vérifier la vitesse de pourrissement
+
+Sac équipé, aliment périssable dans la première case, console en REMOTE :
+
+```lua
+local c = ThePlayer.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY).components.container; c_announce(c:GetNumSlots().." / "..c:GetItemInSlot(1).components.perishable:CalcModifier())
+```
+
+Attendu : `8 / 0.5` au sec et par température douce. Le second chiffre inclut aussi l'environnement :
+
+| Condition | Facteur (`tuning.lua`) | Résultat dans le sac |
 |---|---|---|
-| Emplacements | 6 (`params.spicepack`, `containers.lua`) | 8 |
-| Vitesse de pourrissement | ×0.75 (tag `foodpreserver`, `PERISH_FOOD_PRESERVER_MULT`) | ×0.5 |
-| Coût | 4 `cutgrass`, 4 `twigs`, 2 `nitre` | 4 `cutgrass`, 4 `twigs`, 1 bunny puff (`manrabbit_tail`) |
-| Fabrication | `builder_tag = "masterchef"` | Warly uniquement |
-| Équipement | tout le monde | Warly uniquement |
+| Température ambiante < 0 °C | `PERISH_WINTER_MULT` = 0.75 | 0.375 |
+| Température ambiante > `OVERHEAT_TEMP` | `PERISH_SUMMER_MULT` = 1.25 | 0.625 |
+| Aliment mouillé | `PERISH_WET_MULT` = 1.3 | 0.65 |
 
-Pistes, à vérifier :
-
-- **Pas de nouveau prefab a priori** : modifier `spicepack` par `AddPrefabPostInit` et débloquer sa recette.
-- **8 emplacements** : `params.backpack` (sac à dos vanilla) en a déjà 8. Le client construit aussi le conteneur : le changement doit valoir des deux côtés.
-- **×0.5** : `PERISH_FOOD_PRESERVER_MULT` est global. Le composant `preserver` permet une valeur par objet, et `perishable.lua` ignore le tag `foodpreserver` quand il est présent.
-- **Équipement réservé** : `equippable.restrictedtag = "masterchef"`.
+**Piège** : obtenir 0.375 en hiver fait croire que l'ancien ×0.75 du sac se cumule avec le nouveau. C'est le facteur de froid, qui a la même valeur. Les aliments `frozen` (glace) sont un cas à part : ils ne pourrissent pas sous 0 °C.

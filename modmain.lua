@@ -18,6 +18,7 @@ PrefabFiles = {
 
 Assets = {
     Asset("ANIM", "anim/warly_dishes_food.zip"),
+    Asset("ANIM", "anim/ui_backpack_2x4.zip"),
     Asset("ATLAS", "images/inventoryimages/spicyburger.xml"),
     Asset("IMAGE", "images/inventoryimages/spicyburger.tex"),
     Asset("ATLAS", "images/inventoryimages/sweetsmoothie.xml"),
@@ -161,10 +162,38 @@ if AllRecipes ~= nil then
     if AllRecipes["portableblender_item"] ~= nil then
         AllRecipes["portableblender_item"].builder_tag = "nobody"
     end
-    if AllRecipes["spicepack"] ~= nil then
-        AllRecipes["spicepack"].builder_tag = "nobody"
-    end
 end
+
+-- === Chef Pouch (vanilla prefab "spicepack") ===
+
+-- Recipe: 1 bunny puff, 4 grass, 4 twigs (Warly only, vanilla builder_tag)
+if AllRecipes ~= nil and AllRecipes["spicepack"] ~= nil then
+    AllRecipes["spicepack"].ingredients = {
+        Ingredient("manrabbit_tail", 1),
+        Ingredient("cutgrass", 4),
+        Ingredient("twigs", 4),
+    }
+end
+
+-- 8 slots: reuse the vanilla backpack layout (runs on both server and client)
+local containers = GLOBAL.require("containers")
+containers.params.spicepack = containers.params.backpack
+
+-- Keep the in-game scrapbook text consistent
+GLOBAL.STRINGS.SCRAPBOOK.SPECIALINFO.SPICEPACK = "An 8 slots container that slows the spoiling of items inside."
+
+AddPrefabPostInit("spicepack", function(inst)
+    if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then return end
+
+    -- Food spoils at half speed (vanilla: 0.75)
+    inst:AddComponent("preserver")
+    inst.components.preserver:SetPerishRateMultiplier(0.5)
+
+    -- Only Warly can equip it
+    inst.components.equippable.restrictedtag = "masterchef"
+end)
+
+----
 
 AddClassPostConstruct("widgets/statusdisplays", function(self)
     if self.owner == nil or self.owner.prefab ~= "warly" then return end
