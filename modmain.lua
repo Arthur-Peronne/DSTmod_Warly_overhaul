@@ -842,6 +842,18 @@ local scaryparmentier = {
 cooking.recipes["cookpot"]["scaryparmentier"] = scaryparmentier
 cooking.recipes["portablecookpot"]["scaryparmentier"] = scaryparmentier
 
+-- === Option: exclusive dishes edible by everyone ===
+-- Wigfrid and Wurt both accept GOODIES. Diet checks read the "edible_X" tags,
+-- so an extra tag is enough and the real foodtype stays unchanged.
+if GetModConfigData("universal_dishes") then
+    for _, dish in ipairs(GLOBAL.WARLY_CONFIG.EXCLUSIVE_DISHES) do
+        AddPrefabPostInit(dish, function(inst)
+            if not GLOBAL.TheWorld.ismastersim then return end
+            inst:AddTag("edible_" .. GLOBAL.FOODTYPE.GOODIES)
+        end)
+    end
+end
+
 -- === STRINGS : new dishes ===
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
 local STRINGS = GLOBAL.STRINGS

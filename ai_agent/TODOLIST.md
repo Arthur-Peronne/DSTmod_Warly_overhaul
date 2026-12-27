@@ -108,10 +108,14 @@
   - [x] Tests autre perso : pas bonus faim sur plats spéciaux Warly, pas bonus durée sur plats spéciaux Warly
   - [x] durée des effets en option du mod : 1.0, 1.5 (default) ou 2.0
 
-- [ ] **13. Toggle plats mangeables par tous**
-  - [ ] Retirer la restriction Wigfrid/Wurt sur les plats Veggie/Meat
+- [x] **13. Toggle plats mangeables par tous**
+  - [x] Retirer la restriction Wigfrid/Wurt sur les plats Veggie/Meat
 
 ---
+
+- [ ] **13bis. divers en retard**
+  - [ ] Modifier recette spiky fruit rolls : 2 pomegranate, 1 cactus, no non-edible
+  - [ ] Ajouter option mod mémoire FIFO 5 et 6 plats. Ajouter options modificateurs 5 et 6 (+ tests de compatibilité)
 
 ## Phase 5 — Items spéciaux et départ
 

@@ -77,7 +77,7 @@ configuration_options = {
     },
     {
     name    = "show_hud",
-    label   = "Food Memory HUD",
+    label   = "Food memory HUD",
     options = {
         {description = "ON",  data = true},
         {description = "OFF", data = false},
@@ -107,5 +107,15 @@ configuration_options = {
         {description = "x2.0 (2 days)",   data = 2.0},
     },
     default = 1.5,
+    },
+    {
+    name    = "universal_dishes",
+    label   = "Warly dishes for everyone",
+    hover   = "Wigfrid and Wurt can eat all of Warly's exclusive dishes",
+    options = {
+        {description = "ON",  data = true},
+        {description = "OFF", data = false},
+    },
+    default = false,
     },
 }
