@@ -122,12 +122,13 @@
   - [x] Container 8 slots, spoilage x0.5, équipable uniquement par Warly
   - [x] Autre perso : incapable de craft et équiper chef pouch
 
-- [ ] **15. Portable Crock Pot**
-  - [ ] Vérifier ce que vanilla fournit déjà (`portablecookpot_item`)
-  - [ ] Ajuster coût (3 marbles / 6 coals / 6 twigs) et cook duration (70%)
-  - [ ] Portable cookpot : ouvrir + cuisiner les recettes normales ouverts à tous (recettes exclusives Warly toujours bloquées via `warly_only`)
+- [x] **15. Portable Crock Pot**
+  - [x] Vérifier ce que vanilla fournit déjà (`portablecookpot_item`)
+  - [x] Ajuster coût (2 marbles / 6 coals / 6 twigs) et cook duration (70%)
+  - [x] Portable cookpot : ouvrir + cuisiner les recettes normales ouverts à tous (recettes exclusives Warly toujours bloquées via `warly_only`)
     - Craft, pose (deploy) et démontage (dismantle) restent réservés à Warly (`masterchef`)
     - Piste : retirer le tag `mastercookware` du prefab `portablecookpot` (débloque RUMMAGE/STORE dans `actions.lua` et COOK dans `componentactions.lua` stewer), puis re-bloquer le démontage via `inst.candismantle = function(inst, doer) return doer:HasTag("masterchef") end` (vérifié par `componentactions.lua` portablestructure). Craft (`builder_tag`) et pose (`deployable.restrictedtag`) ne dépendent pas de ce tag → inchangés
+  - [x] Recettes Warly dans n'importe quel crockpot, y compris archive crockpot 
 
 - [ ] **16. Objects de départ**
   - [ ] Mettre citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
@@ -181,7 +182,7 @@
 - [ ] **23. Visuels d'information**
   - [ ] Visuel repas FIFO : plus de pénalité 2 jours, derniers 2/3/4 repas. Modificateurs modifiés: -25% de gain faim/santé/santé mentale par occurrence dans la liste (Attention 4 fois dans la liste, -100% -> refus de manger !)
   - [ ] Visuel suppression épices, et deux objects associés (3 transformées en plats, total de 15 plats)
-  - [ ] Visuel pouvoirs Warly : chaque plat spécial plat préféré, durée effets +50%, chances de produit crockpot multiple (-> 1.5 espérance)
+  - [ ] Visuel pouvoirs Warly : plat spécial cuisinable dans crockpot normal, chaque plat spécial plat préféré, durée effets +50%, chances de produit crockpot multiple (-> 1.5 espérance)
   - [ ] Visuel objets Warly : crockpot matières premières changées, utilisable par tous, temps de cuisson -30%. Chef pouch 
   - [ ] Visuel changements divers : faim max 250->200, plus de hunger drain +20%, plus de fire cooking
   - [ ] Visuel options du mod

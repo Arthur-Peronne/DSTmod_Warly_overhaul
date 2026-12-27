@@ -50,7 +50,7 @@ Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N 
 ### 1. Objets spéciaux
 
 **Portable Crock Pot**
-- Coût de craft : 3 marbles / 6 coals / 6 twigs
+- Coût de craft : 2 marbles (au lieu de 2 or) / 6 coals / 6 twigs
 - Vitesse de cuisson : 70% de la durée vanilla (plus rapide)
 - Utilisable par tous pour cuisiner les recettes normales
 - Les recettes exclusives Warly sont cuisinables sur n'importe quel crock pot (pas uniquement le portable)

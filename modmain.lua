@@ -193,6 +193,36 @@ AddPrefabPostInit("spicepack", function(inst)
     inst.components.equippable.restrictedtag = "masterchef"
 end)
 
+
+-- === Portable Crock Pot ===
+
+-- Cost: 2 marbles, 6 charcoal, 6 twigs (Warly only, vanilla builder_tag)
+local portable_pot_cost = {
+    Ingredient("marble", 2),
+    Ingredient("charcoal", 6),
+    Ingredient("twigs", 6),
+}
+if AllRecipes ~= nil then
+    -- "_item" is the crafting recipe, the other one is the deconstruction refund
+    for _, name in ipairs({ "portablecookpot_item", "portablecookpot" }) do
+        if AllRecipes[name] ~= nil then
+            AllRecipes[name].ingredients = portable_pot_cost
+        end
+    end
+end
+
+-- Cooking takes 70% of the regular crock pot time (vanilla: 80%)
+TUNING.PORTABLE_COOK_POT_TIME_MULTIPLIER = 0.7
+
+-- Everyone can open it and cook, only Warly can dismantle it.
+-- No ismastersim guard: the client also checks these to list the available actions.
+AddPrefabPostInit("portablecookpot", function(inst)
+    inst:RemoveTag("mastercookware")
+    inst.candismantle = function(pot, doer)
+        return doer:HasTag("masterchef")
+    end
+end)
+
 ----
 
 AddClassPostConstruct("widgets/statusdisplays", function(self)
@@ -872,6 +902,16 @@ local scaryparmentier = {
 }
 cooking.recipes["cookpot"]["scaryparmentier"] = scaryparmentier
 cooking.recipes["portablecookpot"]["scaryparmentier"] = scaryparmentier
+
+-- Vanilla Warly dishes replaced by the mod's own dishes
+for _, name in ipairs({ "freshfruitcrepes", "potatosouffle", "dragonchilisalad" }) do
+    cooking.recipes["portablecookpot"][name] = nil
+end
+
+-- Exclusive dishes also work in the Archives crock pot
+for _, dish in ipairs(GLOBAL.WARLY_CONFIG.EXCLUSIVE_DISHES) do
+    cooking.recipes["archive_cookpot"][dish] = cooking.recipes["cookpot"][dish]
+end
 
 -- === Option: exclusive dishes edible by everyone ===
 -- Wigfrid and Wurt both accept GOODIES. Diet checks read the "edible_X" tags,

@@ -10,7 +10,6 @@ scripts/
     warly_foodmemory.lua             ← nouveau composant (remplace foodmemory pour Warly)
   prefabs/
     warly_dishes.lua                 ← 15 plats exclusifs
-    warly_portablecrockpot.lua       ← portable crock pot modifié
 ```
 
 **Principe :** ne pas modifier les composants vanilla (`foodmemory.lua`, `eater.lua`) — créer des composants propres pour Warly et hooker les comportements existants.
@@ -855,8 +854,8 @@ Les dessins viennent des DLC de Don't Starve et appartiennent à Klei : vérifie
 ### Ajouter un plat : la liste complète
 
 1. `warly_dishes.lua` : une table de données + `MakeDish(table)` dans le `return` final. Champs optionnels : `buff`, `temperature` / `temperatureduration` / `nochill`, `vanilla_art`.
-2. `modmain.lua` : icône (`Assets` + `RegisterInventoryItemAtlas`), recette enregistrée dans `cookpot` **et** `portablecookpot`, textes via `AddDishStrings`.
-3. `warly_config.lua` : ajouter le plat à `EXCLUSIVE_DISHES`. Le bonus de faim et l'option « plats pour tous » en dépendent.
+2. `modmain.lua` : icône (`Assets` + `RegisterInventoryItemAtlas`), recette enregistrée dans `cookpot` **et** `portablecookpot` (`archive_cookpot` est rempli automatiquement, voir étape 15), textes via `AddDishStrings`.
+3. `warly_config.lua` : ajouter le plat à `EXCLUSIVE_DISHES`. Le bonus de faim, l'option « plats pour tous » et la marmite des archives en dépendent.
 
 Les stats réellement appliquées sont celles du **prefab**. Celles de la recette sont indicatives : garder les deux identiques.
 
@@ -937,3 +936,34 @@ Attendu : `8 / 0.5` au sec et par température douce. Le second chiffre inclut a
 | Aliment mouillé | `PERISH_WET_MULT` = 1.3 | 0.65 |
 
 **Piège** : obtenir 0.375 en hiver fait croire que l'ancien ×0.75 du sac se cumule avec le nouveau. C'est le facteur de froid, qui a la même valeur. Les aliments `frozen` (glace) sont un cas à part : ils ne pourrissent pas sous 0 °C.
+
+---
+
+## Portable Crock Pot (étape 15)
+
+Pas de nouveau prefab : tout est modifié depuis `modmain.lua`. Testé en jeu avec Warly et un autre personnage.
+
+| | Vanilla | Mod | Comment |
+|---|---|---|---|
+| Coût | 2 `goldnugget`, 6 `charcoal`, 6 `twigs` | 2 `marble`, 6 `charcoal`, 6 `twigs` | `AllRecipes[...].ingredients` |
+| Durée de cuisson (marmite normale = 100 %) | 80 % | 70 % | `TUNING.PORTABLE_COOK_POT_TIME_MULTIPLIER = 0.7` |
+| Ouvrir, cuisiner | Warly | tous | retrait du tag `mastercookware` |
+| Démonter | Warly | Warly | `inst.candismantle` |
+| Fabriquer, poser | Warly | Warly | `builder_tag` et `deployable.restrictedtag` vanilla, inchangés |
+
+### Points à retenir
+
+- **Deux recettes à modifier** : `portablecookpot_item` est la recette de fabrication, `portablecookpot` celle du remboursement par le bâton de déconstruction.
+- **`mastercookware` protège trois actions** : ouvrir, cuisiner et démonter. Le retirer libère les trois, d'où `candismantle` pour rebloquer la dernière.
+- **Client et serveur** : le post-init n'a pas de garde `ismastersim`. Le client lit le tag et `candismantle` pour lister les actions, le serveur les vérifie à l'exécution.
+- **Marteau** : tout joueur peut replier la marmite en objet, comme en vanilla. Conservé volontairement : rien n'est détruit, et seul Warly peut la reposer.
+
+### Qui peut cuisiner quoi, et où
+
+En vanilla, les plats de Warly ne sont enregistrés que dans `portablecookpot`, et rien ne vérifie qui cuisine : leur seule protection est `mastercookware`. Dans le mod, c'est `warly_only` qui contrôle le cuisinier, recette par recette.
+
+**Conséquence** : toute recette de `portablecookpot` sans `warly_only` est désormais ouverte à tous. Trois plats vanilla absents du mod ont donc été retirés (mis à `nil`) : `freshfruitcrepes`, `potatosouffle`, `dragonchilisalad`. Leurs prefabs existent toujours, ainsi que les visuels empruntés. Si une mise à jour de DST ajoute un plat à `preparedfoods_warly.lua`, il faudra le retirer ou le restreindre de la même façon.
+
+### Marmite des archives (`archive_cookpot`)
+
+Marmite fixe des archives (grottes), avec sa propre table de recettes. Une boucle sur `EXCLUSIVE_DISHES` y copie les recettes de `cookpot`. Elle doit rester **après** toutes les définitions de recettes, sinon elle copie des `nil`. Pour tester : `c_spawn("archive_cookpot")`.
