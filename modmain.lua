@@ -10,6 +10,7 @@ GLOBAL.WARLY_MULTIPLIERS_OPTION = {
 }
 GLOBAL.WARLY_CURRENT_CHEF = nil
 GLOBAL.WARLY_CONFIG.BUFF_DURATION_BONUS = GetModConfigData("buff_duration")
+GLOBAL.WARLY_CONFIG.DUPLICATION_MAX_COOKS = GetModConfigData("duplication_max_cooks") -- false = OFF
 
 PrefabFiles = {
     "warly_dishes",

@@ -128,4 +128,17 @@ configuration_options = {
     },
     default = false,
     },
+    {
+    name    = "duplication_max_cooks",
+    label   = "Dish duplication",
+    hover   = "Number of times Warly must cook a dish to reach the best chances of getting extra portions",
+    options = {
+        {description = "Very fast (10)",     data = 10},
+        {description = "Fast (20)",          data = 20},
+        {description = "Default (50)",       data = 50},
+        {description = "Slow (100)",         data = 100},
+        {description = "OFF",                data = false},
+    },
+    default = 50,
+    },
 }

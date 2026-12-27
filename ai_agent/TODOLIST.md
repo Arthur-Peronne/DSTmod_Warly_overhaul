@@ -150,9 +150,9 @@
   - [x] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
   - [x] Autre perso : pas de possibilité de dupliquer plats crockpot
 
-- [ ] **18. Option mod pour la duplication**
-  - [ ] Implémenter option avec 10/20/default/100
-  - [ ] Implémenter option "OFF" pour ne pas avoir cette mécanique
+- [x] **18. Option mod pour la duplication**
+  - [x] Implémenter option avec 10/20/default/100
+  - [x] Implémenter option "OFF" pour ne pas avoir cette mécanique
 
 ---
 

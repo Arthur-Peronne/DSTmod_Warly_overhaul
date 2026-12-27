@@ -14,9 +14,11 @@ function WCookingExperience:AddCook(dish)
     self.cooks[dish] = self:GetCooks(dish) + 1
 end
 
--- 0 = never cooked, 1 = full experience
+-- 0 = never cooked (or duplication disabled), 1 = full experience
 function WCookingExperience:GetProgress(dish)
-    return math.min(self:GetCooks(dish) / WARLY_CONFIG.DUPLICATION_MAX_COOKS, 1)
+    local max_cooks = WARLY_CONFIG.DUPLICATION_MAX_COOKS
+    if not max_cooks then return 0 end
+    return math.min(self:GetCooks(dish) / max_cooks, 1)
 end
 
 -- Random number of portions (1 to 5): the lower the roll, the better
