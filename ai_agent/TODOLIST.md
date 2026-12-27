@@ -113,9 +113,8 @@
 
 ---
 
-- [ ] **13bis. divers en retard**
-  - [ ] Modifier recette spiky fruit rolls : 2 pomegranate, 1 cactus, no non-edible
-  - [ ] Ajouter option mod mémoire FIFO 5 et 6 plats. Ajouter options modificateurs 5 et 6 (+ tests de compatibilité)
+- [x] **13bis. divers en retard**
+  - [x] Modifier recette spiky fruit rolls : 2 pomegranate, 1 cactus, no non-edible
 
 ## Phase 5 — Items spéciaux et départ
 
@@ -171,14 +170,24 @@
 
 # Phase 9 - présentation du mod, visuels
 
-- [ ] **21. Visuels généraux**
+- [ ] **21. Images pour le mod**
   - [ ] Icône du mod dans la modlist DST
   - [ ] Icone du mod sur Steam --> différent ?
 
-- [ ] **22. Informations**
+- [ ] **22. Documentation**
   - [ ] Document word sur toutes les modifs du mod (repas simplifié)
   - [ ] Document word/excel sur les modifs de repas détaillées
-  - [ ] Visuels pour chaque recette
+  - [ ] Texte rapide pour description du mod dans la modlist DST
+  - [ ] Texte completpour description du mod dans le workshop DST
+
+- [ ] **23. Visuels d'information**
+  - [ ] Visuel repas FIFO : plus de pénalité 2 jours, derniers 2/3/4 repas. Modificateurs modifiés: -25% de gain faim/santé/santé mentale par occurrence dans la liste (Attention 4 fois dans la liste, -100% -> refus de manger !)
+  - [ ] Visuel suppression épices, et deux objects associés (3 transformées en plats, total de 15 plats)
+  - [ ] Visuel pouvoirs Warly : chaque plat spécial plat préféré, durée effets +50%, chances de produit crockpot multiple (-> 1.5 espérance)
+  - [ ] Visuel objets Warly : crockpot matières premières changées, utilisable par tous, temps de cuisson -30%. Chef pouch 
+  - [ ] Visuel changements divers : faim max 250->200, plus de hunger drain +20%, plus de fire cooking
+  - [ ] Visuel options du mod
+  - [ ] Visuels pour chaque recette (x15 !)
 
 
 

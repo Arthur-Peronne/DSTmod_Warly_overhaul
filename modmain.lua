@@ -745,8 +745,10 @@ local spikyrolls = {
     overridebuild = "warly_dishes_food",
     test = warly_only(function(cooker, names, tags)
         local cactus = (names.cactus_meat or 0) + (names.cactus_meat_cooked or 0)
-        return cactus >= 3
-            and (names.pomegranate or names.pomegranate_cooked)
+        local pomegranate = (names.pomegranate or 0) + (names.pomegranate_cooked or 0)
+        return pomegranate >= 2
+            and cactus >= 1
+            and not tags.inedible
     end),
     priority = 30,
     foodtype = GLOBAL.FOODTYPE.VEGGIE,
