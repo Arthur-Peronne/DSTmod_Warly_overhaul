@@ -373,6 +373,149 @@ AddComponentPostInit("stewer", function(self)
     end
 end)
 
+-- === Dish duplication ===
+
+-- Never duplicated: failed dish, and the hat (not stackable, it would crash)
+local NO_DUPLICATION = { wetgoop = true, batnosehat = true }
+
+-- Number of portions, decided when the cooking starts
+local function RollPortions(doer, product)
+    if doer == nil or doer.prefab ~= "warly" then return 1 end
+    return 5 -- TEMPORARY: fixed value for testing
+end
+
+-- Portions currently in the pot (the product can change: spoiled or haunted)
+local function GetPortions(stewer)
+    if stewer.product == nil or NO_DUPLICATION[stewer.product] then return 1 end
+    return stewer.warly_portions or 1
+end
+
+AddComponentPostInit("stewer", function(self)
+    local orig_start = self.StartCooking
+    self.StartCooking = function(stewer, doer, ...)
+        local was_busy = stewer.targettime ~= nil
+        orig_start(stewer, doer, ...)
+        if not was_busy then
+            stewer.warly_portions = RollPortions(doer, stewer.product)
+        end
+    end
+
+    -- Vanilla reads recipe.stacksize: change it during the harvest only, then restore it
+    local orig_harvest = self.Harvest
+    self.Harvest = function(stewer, harvester, ...)
+        local recipe = stewer:GetRecipeForProduct()
+        local portions = GetPortions(stewer)
+        if not stewer.done or recipe == nil or portions <= 1 then
+            return orig_harvest(stewer, harvester, ...)
+        end
+
+        local vanilla_stacksize = recipe.stacksize
+        recipe.stacksize = (vanilla_stacksize or 1) * portions
+        local result = orig_harvest(stewer, harvester, ...)
+        recipe.stacksize = vanilla_stacksize
+        stewer.warly_portions = nil
+        return result
+    end
+
+    local orig_save = self.OnSave
+    self.OnSave = function(stewer, ...)
+        local data = orig_save(stewer, ...)
+        data.warly_portions = stewer.warly_portions
+        return data
+    end
+
+    local orig_load = self.OnLoad
+    self.OnLoad = function(stewer, data, ...)
+        stewer.warly_portions = data.warly_portions
+        return orig_load(stewer, data, ...)
+    end
+end)
+
+-- === Number of portions displayed on the pot ===
+
+-- up: height in the world, right: offset on screen
+local POT_LABEL_OFFSETS = {
+    cookpot         = { up = 2.3, right = 32 },
+    archive_cookpot = { up = 2.3, right = 32 },
+    portablecookpot = { up = 1.8, right = 26 },
+}
+
+local function CreatePotLabel(inst, offset)
+    -- Local entity: each game client creates its own, nothing goes through the network
+    local label = GLOBAL.CreateEntity("warly_pot_label")
+    label.entity:AddTransform()
+    label.entity:AddLabel()
+    label:AddTag("CLASSIFIED")
+    label:AddTag("NOCLICK")
+    label.persists = false
+
+    label.Label:SetFont(GLOBAL.NUMBERFONT)
+    label.Label:SetFontSize(25)
+    label.Label:SetColour(1, 1, 1)
+    label.Label:SetWorldOffset(0, offset.up, 0)
+    label.Label:SetUIOffset(offset.right, 0, 0)
+    label.Label:Enable(false)
+
+    label.entity:SetParent(inst.entity)
+    return label
+end
+
+local function RefreshPotLabel(inst)
+    if inst._warly_label == nil then return end -- dedicated server: no screen
+    local count = inst._warly_count:value()
+    inst._warly_label.Label:SetText(tostring(count))
+    inst._warly_label.Label:Enable(count > 1)
+end
+
+for pot, offset in pairs(POT_LABEL_OFFSETS) do
+    AddPrefabPostInit(pot, function(inst)
+        -- Server and client: the network variable must exist on both sides
+        inst._warly_count = GLOBAL.net_smallbyte(inst.GUID, "warly_pot.count", "warlypotcountdirty")
+
+        if not GLOBAL.TheNet:IsDedicated() then
+            inst._warly_label = CreatePotLabel(inst, offset)
+            inst:ListenForEvent("warlypotcountdirty", RefreshPotLabel)
+            inst:DoTaskInTime(0, RefreshPotLabel)
+        end
+
+        -- Server only from here
+        local stewer = inst.components.stewer
+        if stewer == nil then return end
+
+        local function SetCount(count)
+            inst._warly_count:set(count)
+            RefreshPotLabel(inst)
+        end
+
+        local function ShowCount()
+            local recipe = stewer:GetRecipeForProduct()
+            local count = recipe ~= nil and (recipe.stacksize or 1) * GetPortions(stewer) or 0
+            SetCount(math.min(count, 63)) -- net_smallbyte limit
+        end
+
+        local function HideCount()
+            SetCount(0)
+        end
+
+        -- Run "extra" after an existing stewer function
+        local function RunAfter(name, extra)
+            local original = stewer[name]
+            stewer[name] = function(...)
+                if original ~= nil then original(...) end
+                extra()
+            end
+        end
+
+        RunAfter("ondonecooking",  ShowCount) -- cooking finished
+        RunAfter("oncontinuedone", ShowCount) -- save loaded with a dish ready
+        RunAfter("onspoil",        ShowCount) -- rotten: back to a single item
+        RunAfter("onharvest",      HideCount)
+        RunAfter("StopCooking",    HideCount) -- burnt pot
+    end)
+end
+
+----- 
+
 local function warly_only(test_fn)
     return function(cooker, names, tags)
         local chef = GLOBAL.WARLY_CURRENT_CHEF

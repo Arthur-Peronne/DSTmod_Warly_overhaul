@@ -139,9 +139,12 @@
 
 ## Phase 6 — Duplication de plats
 
-- [ ] **17. Créer le système de duplication**
-  - [ ] Vérifier posssibilité d'avoir de multiples exemplaires d'un plat en sortie du crockpot (voir jellybeans)
-  - [ ] Tests avec 5 exemplaires de plat pour Warly (tous plats, toute expérience)
+- [ ] **17. Indicateur visuel**
+  - [x] Tests avec 5 exemplaires de plat pour Warly (tous plats, toute expérience)
+  - [x] Sur le crockpot: au-dessus à droite. Après cuisson. Aussi pour Jellybeans
+  - [x] Réglage fin position différents types de crockpot
+
+- [ ] **17bis. Créer le système de duplication**
   - [ ] Création de la table de mémoire des plats cuisinés depuis le début sur ce monde
   - [ ] Implémentation formule hasard 1/2/3/4/5 plats à expérience sur ce plat max
   - [ ] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
