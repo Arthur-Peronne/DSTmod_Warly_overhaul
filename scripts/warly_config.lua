@@ -13,6 +13,13 @@ WARLY_CONFIG = {
     -- Buff duration multiplier for Warly (overwritten by the "buff_duration" mod option)
     BUFF_DURATION_BONUS = 1.5,
 
+    -- Dish duplication: chance of getting N portions, at full experience on a dish
+    -- (the rest, 70%, is a single portion). Average: 1.5 portions.
+    DUPLICATION_CHANCES = { [2] = 0.16, [3] = 0.09, [4] = 0.04, [5] = 0.01 },
+
+    -- Number of times a dish must be cooked to reach full experience
+    DUPLICATION_MAX_COOKS = 50,
+
     -- List of Warly's exclusive dishes (for the +15 hunger bonus)
     EXCLUSIVE_DISHES = {
         -- Feeding dishes

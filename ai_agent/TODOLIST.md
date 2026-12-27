@@ -144,11 +144,11 @@
   - [x] Sur le crockpot: au-dessus à droite. Après cuisson. Aussi pour Jellybeans
   - [x] Réglage fin position différents types de crockpot
 
-- [ ] **17bis. Créer le système de duplication**
-  - [ ] Création de la table de mémoire des plats cuisinés depuis le début sur ce monde
-  - [ ] Implémentation formule hasard 1/2/3/4/5 plats à expérience sur ce plat max
-  - [ ] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
-  - [ ] Autre perso : pas de possibilité de dupliquer plats crockpot
+- [x] **17bis. Créer le système de duplication**
+  - [x] Création de la table de mémoire des plats cuisinés depuis le début sur ce monde
+  - [x] Implémentation formule hasard 1/2/3/4/5 plats à expérience sur ce plat max
+  - [x] Implémentation croissance linéaire des chances de duplication en suivant l'expérience sur ce plat
+  - [x] Autre perso : pas de possibilité de dupliquer plats crockpot
 
 - [ ] **18. Option mod pour la duplication**
   - [ ] Implémenter option avec 10/20/default/100

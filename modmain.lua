@@ -89,6 +89,9 @@ AddPrefabPostInit("warly", function(inst)
         -- Attach new food memory FIFO
         inst:AddComponent("warly_foodmemory")
 
+        -- Experience on each dish (dish duplication)
+        inst:AddComponent("warly_cookingexperience")
+
         -- Network variable (server only — guarded by eater component)
         inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
 
@@ -380,8 +383,12 @@ local NO_DUPLICATION = { wetgoop = true, batnosehat = true }
 
 -- Number of portions, decided when the cooking starts
 local function RollPortions(doer, product)
-    if doer == nil or doer.prefab ~= "warly" then return 1 end
-    return 5 -- TEMPORARY: fixed value for testing
+    local experience = doer ~= nil and doer.components.warly_cookingexperience or nil
+    if experience == nil or product == nil or NO_DUPLICATION[product] then return 1 end
+
+    local portions = experience:RollPortions(product)
+    experience:AddCook(product) -- one cooking = 1 point, whatever the number of portions
+    return portions
 end
 
 -- Portions currently in the pot (the product can change: spoiled or haunted)
