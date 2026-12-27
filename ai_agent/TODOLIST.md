@@ -88,7 +88,7 @@
   - [x] `gazpacho` → asparagazpacho — `edible.temperatureduration` → TOTAL_DAY_TIME (via `AddPrefabPostInit`) — ⚠️ le post-init manquait en réalité jusqu'à la session 13 (durée restée à 300 s vanilla), ajouté et validé (480 s)
   - [x] `voltgoatjelly` → volt goat chaud-froid — recette : horn + 1 sweetener + 1 frozen, sanité 10 → 5, durée `buff_electricattack` → TOTAL_DAY_TIME (même pattern que frogfishbowl)
 
-- [ ] **11. Créer les plats vraiment nouveaux** (patterns vanilla réutilisés)
+- [x] **11. Créer les plats vraiment nouveaux** (patterns vanilla réutilisés)
   - [x] Preliminary: icons and images
    - [x] Get the 5 non-DST icons and convert to .tex
    - [x] Get the 5 non-DST icons and put put them in a zip `warly_dishes_food.zip`

@@ -147,7 +147,7 @@ Workflow : modifier le code → `sync-warly` → recharger le monde (`Ctrl+L` ou
 - Sac à dos craftable de Warly pour transporter ses épices (slot BODY, container 2×3)
 - Tag `foodpreserver` — ralentit la dégradation alimentaire
 - Build `swap_chefpack` — même visuel que notre futur Chef Pouch
-- → Ce prefab est la base à étudier pour implémenter le Chef Pouch (tâche 12)
+- → Base du Chef Pouch du mod (étape 14) : voir « Chef Pouch — repères vanilla » en fin de fichier
 
 ### 6. `scripts/components/wisecracker.lua`
 - Composant qui gère **tous les dialogues automatiques** de Warly (et des autres personnages)
@@ -448,6 +448,8 @@ Les comportements à la consommation viennent exclusivement de `edible.oneaten`,
 → Pour modifier ces comportements : utiliser **`AddPrefabPostInit`** sur le prefab de nourriture.
 
 ### Pattern : override durée d'un buff alimentaire
+
+> Depuis l'étape 12, la durée ne s'écrit plus `TUNING.TOTAL_DAY_TIME` mais `GLOBAL.WARLY_CONFIG.GetEffectDuration(eater)` (voir « Session 14 — bonus de Warly »). Le reste du pattern est inchangé.
 
 ```lua
 AddPrefabPostInit("nom_du_plat", function(inst)
@@ -765,7 +767,7 @@ Pour donner une vraie apparence à un plat 100% custom sans ces risques : constr
 
 `tools/ktex.py` contient l'encodage `.tex` commun aux deux. Les scripts ne sont pas utilisés par le jeu.
 
-**État** : les 5 plats aux images hors DST sont prêts (icône + dessin). Rien à régénérer, sauf pour changer ou ajouter une image. Les crepes et le parmentier réutiliseront les visuels vanilla.
+**État** : les 5 plats aux images hors DST sont prêts (icône + dessin). Rien à régénérer, sauf pour changer ou ajouter une image. Les crepes et le parmentier utilisent les visuels vanilla (voir « Emprunter le visuel d'un plat vanilla »).
 
 ### Origine des dessins (`Ressources/zips/`, ignoré par git)
 
@@ -826,6 +828,16 @@ inst.AnimState:SetBuild("warly_dishes_food")
 inst.AnimState:OverrideSymbol("swap_food", "warly_dishes_food", "spicyburger")
 ```
 
+### Emprunter le visuel d'un plat vanilla
+
+Cas de `saltedcaramelcrepes` (`freshfruitcrepes`) et `scaryparmentier` (`potatosouffle`). Aucun asset à déclarer, mais le nom emprunté doit être donné à 3 endroits :
+
+| Endroit | Champ |
+|---|---|
+| `warly_dishes.lua` (au sol, inventaire) | `vanilla_art = "freshfruitcrepes"` dans la table du plat, lu par `MakeDish` |
+| `modmain.lua` (marmite) | `overridesymbolname = "freshfruitcrepes"` dans la recette, **sans** `overridebuild` |
+| `warly_config.lua` (HUD mémoire) | `ICON_OVERRIDES` |
+
 ### Pièges rencontrés
 
 - **`.tex` LaTeX vs Klei** : le premier `spicyburger.tex`, issu d'un convertisseur en ligne, était un document LaTeX. Un vrai `.tex` Klei commence par `KTEX` (`head -c 4 fichier.tex`).
@@ -836,3 +848,74 @@ inst.AnimState:OverrideSymbol("swap_food", "warly_dishes_food", "spicyburger")
 ### À vérifier avant publication
 
 Les dessins viennent des DLC de Don't Starve et appartiennent à Klei : vérifier que leurs règles de modding autorisent leur redistribution sur le Workshop.
+
+---
+
+## Session 14 — nouveaux plats, bonus de Warly et régimes (étapes 11 à 13)
+
+### Ajouter un plat : la liste complète
+
+1. `warly_dishes.lua` : une table de données + `MakeDish(table)` dans le `return` final. Champs optionnels : `buff`, `temperature` / `temperatureduration` / `nochill`, `vanilla_art`.
+2. `modmain.lua` : icône (`Assets` + `RegisterInventoryItemAtlas`), recette enregistrée dans `cookpot` **et** `portablecookpot`, textes via `AddDishStrings`.
+3. `warly_config.lua` : ajouter le plat à `EXCLUSIVE_DISHES`. Le bonus de faim et l'option « plats pour tous » en dépendent.
+
+Les stats réellement appliquées sont celles du **prefab**. Celles de la recette sont indicatives : garder les deux identiques.
+
+### Durée des effets : `WARLY_CONFIG.GetEffectDuration(eater)`
+
+Point unique (`warly_config.lua`) : `TOTAL_DAY_TIME` pour tous, multiplié par `BUFF_DURATION_BONUS` pour Warly. Cette valeur est remplacée au chargement par l'option `buff_duration` (1.0 / 1.5 / 2.0).
+
+| Type d'effet | Plats | Comment la durée est posée |
+|---|---|---|
+| Buff (`AddDebuff`) | smoothie, soupe, rolls, légumes, `frogfishbowl`, `voltgoatjelly` | `timer:SetTimeLeft("buffover", duration)` : tous les buffs de nourriture vanilla utilisent ce nom de timer |
+| Température | `spicyburger`, `gazpacho` | `item.components.edible.temperatureduration = duration` dans `oneaten` : `Edible:OnEaten` appelle `oneaten` **avant** de lire ce champ |
+| Lumière | `glowberrymousse` | `eater.wormlight.components.spell.duration` |
+
+### +15 faim et fraîcheur
+
+Dans `custom_stats_mod_fn`, `hunger` inclut déjà la fraîcheur (`Edible:GetHunger` : ×0.667 jaune, ×0.5 rouge). Le rapport `hunger / edible.hungervalue` donne donc le facteur à appliquer au bonus. Le malus de mémoire vient ensuite. Un plat exclusif ne doit pas avoir une faim de 0 (division).
+
+`foodaffinity` (plats préférés vanilla) n'est pas utilisé : il fonctionne par multiplicateurs (`AFFINITY_15_CALORIES_*`), qui ne donnent +15 que pour des valeurs de faim standard.
+
+### Buffs : particularités
+
+- **`buff_warly_speed`** (`warly_buffs.lua`) : buff maison, ×1.125, même structure que `foodbuffs.lua`.
+- **`TUNING.BUFF_PLAYERABSORPTION_MODIFIER = 0.2`** (vanilla 1/3) : modifie aussi l'épice à l'ail vanilla.
+- **Les −20 % des légumes rôtis réduisent toute perte de vie**, y compris celle due à la nourriture (tartare : −16 au lieu de −20), car tout passe par `Health:DoDelta`. Comportement normal, conservé.
+- **`saltrock`** est déclaré comme ingrédient (`AddIngredientValues`, tag `salt`) : le sel devient acceptable en marmite pour tous les joueurs.
+
+### Régimes : plats mangeables par Wigfrid et Wurt
+
+`Eater:SetDiet(caneat, preferseating)` : `caneat` fait apparaître l'action « Manger », `preferseating` décide de l'acceptation.
+
+| | `caneat` | `preferseating` |
+|---|---|---|
+| Wigfrid | OMNI | MEAT, GOODIES |
+| Wurt | VEGETARIAN | VEGETARIAN (contient GOODIES) |
+
+Ces tests lisent les **tags** `edible_X`, pas `foodtype`. L'option `universal_dishes` (OFF par défaut) ajoute donc le tag `edible_GOODIES` aux plats exclusifs, sans changer leur `foodtype` : Wurt garde son bonus ×1.33 sur les plats végé. Effet secondaire : les merms, leur roi et des poissons végétariens acceptent aussi les plats de viande.
+
+### Limite connue : le Cookbook
+
+Les recettes sont écrites directement dans `cooking.recipes`, sans passer par `AddCookerRecipe`. D'après le code (**non testé en jeu**), les nouveaux plats n'apparaissent pas dans le Cookbook et les plats modifiés y gardent leurs anciennes stats. À traiter avant publication.
+
+---
+
+## Chef Pouch — repères vanilla (étape 14, lecture du code seulement)
+
+Le prefab vanilla `spicepack` s'appelle déjà « Chef Pouch » en jeu. Sa recette est bloquée par le mod (`builder_tag = "nobody"`, `modmain.lua`).
+
+| | Vanilla (`spicepack`) | Cible (CONTENT.md) |
+|---|---|---|
+| Emplacements | 6 (`params.spicepack`, `containers.lua`) | 8 |
+| Vitesse de pourrissement | ×0.75 (tag `foodpreserver`, `PERISH_FOOD_PRESERVER_MULT`) | ×0.5 |
+| Coût | 4 `cutgrass`, 4 `twigs`, 2 `nitre` | 4 `cutgrass`, 4 `twigs`, 1 bunny puff (`manrabbit_tail`) |
+| Fabrication | `builder_tag = "masterchef"` | Warly uniquement |
+| Équipement | tout le monde | Warly uniquement |
+
+Pistes, à vérifier :
+
+- **Pas de nouveau prefab a priori** : modifier `spicepack` par `AddPrefabPostInit` et débloquer sa recette.
+- **8 emplacements** : `params.backpack` (sac à dos vanilla) en a déjà 8. Le client construit aussi le conteneur : le changement doit valoir des deux côtés.
+- **×0.5** : `PERISH_FOOD_PRESERVER_MULT` est global. Le composant `preserver` permet une valeur par objet, et `perishable.lua` ignore le tag `foodpreserver` quand il est présent.
+- **Équipement réservé** : `equippable.restrictedtag = "masterchef"`.

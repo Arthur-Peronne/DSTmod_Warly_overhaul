@@ -488,3 +488,50 @@ Ensuite : **Étape 11** (créer les 7 nouveaux plats), **Étape 12** (bonus +15 
 ### Prochaine étape
 
 **Étape 11** : STRINGS du spicy burger (pattern réutilisable), puis les 6 plats restants (en commençant par les crêpes et le parmentier, qui ont une icône vanilla), build animé commun en fin d'étape.
+
+---
+
+## Session 14 — 2026-12-26 → 2026-12-27
+
+### Ce qui a été fait
+
+Étapes 11, 12, 13 et 13bis terminées : **la phase 4 (plats exclusifs) est finie**. Tout a été testé en jeu par l'utilisateur.
+
+- **Étape 11** : les 7 nouveaux plats (prefab, recette, textes, visuels). Fabrique commune `MakeDish(data)` dans `warly_dishes.lua`, buff de vitesse maison dans `warly_buffs.lua`, scripts d'images dans `tools/`.
+- **Étape 12** : +15 faim et effets ×1.5 pour Warly sur ses plats, avec l'option `buff_duration`. Vérifié avec Wilson : aucun bonus.
+- **Étape 13** : option `universal_dishes`, testée avec Wigfrid et Wurt.
+- **Étape 13bis** : spiky fruit rolls = 2 pomegranate + 1 cactus, sans non-comestible.
+
+Détails techniques : sections « Session 14 » de TECHNICAL.md.
+
+### Décisions de design
+
+- Soupe : **+12,5 %** de vitesse (moitié de la canne de marche).
+- Le +15 faim **diminue avec la fraîcheur**, comme les plats préférés vanilla (demande de l'utilisateur).
+- Les −20 % de dégâts des légumes rôtis s'appliquent aussi aux pertes de vie dues à la nourriture : comportement vanilla conservé.
+- `universal_dishes` est OFF par défaut, pour garder l'identité de Wigfrid et Wurt.
+- **Mémoire à 5 ou 6 plats abandonnée** : à reconsidérer seulement si des joueurs la demandent. Rien n'a été codé.
+
+### Leçons de debugging
+
+- **Perte ou gain de vie inattendu** : vérifier d'abord un buff de réduction actif, le plafond de vie du personnage et la mémoire alimentaire.
+- **`spell.duration`** est la durée totale. Temps restant = `duration - lifetime`.
+- **Temps restant d'un buff** : `ThePlayer.components.debuffable:GetDebuff("<buff>").components.timer:GetTimeLeft("buffover")`. Température : `ThePlayer.components.temperature.bellytime - GetTime()`.
+- **Fraîcheur** : `c_give("<plat>").components.perishable:SetPercent(0.3)` donne un plat jaune, `0.1` un plat rouge.
+- **Changer de personnage** : `c_despawn()`.
+
+### Façon de travailler (utile au prochain agent)
+
+- L'utilisateur colle le code lui-même, puis demande souvent « tout est au bon endroit ? » : relire les fichiers avec `git diff`. Pas d'interpréteur Lua sur la machine, donc pas de vérification de syntaxe automatique.
+- Rythme : une étape à la fois, avec le code, le pourquoi, puis une liste de tests avec les commandes et les **valeurs attendues**.
+- Déploiement : alias `sync-warly` de l'utilisateur (DEBUG.md), puis recharger le monde.
+- Sources vanilla à jour : `scripts.zip` dans `dontstarve_steam.app/Contents/data/databundles/`. `Ressources/dst_scripts/` n'en contient qu'une partie.
+
+### Restes mineurs
+
+- Défaut rare non corrigé : si la taille de la mémoire est baissée en cours de partie, les anciens plats comptent encore jusqu'au repas suivant, alors que le HUD ne les montre plus (`GetOccurrences` parcourt toute la queue).
+- Avant publication : Cookbook, et droits de Klei sur les dessins des DLC (voir TECHNICAL.md).
+
+### Prochaine étape
+
+**Étape 14 — Chef Pouch.** Commencer par « Chef Pouch — repères vanilla » en fin de TECHNICAL.md : le prefab vanilla `spicepack` couvre déjà l'essentiel.
