@@ -38,9 +38,34 @@ RegisterInventoryItemAtlas("images/inventoryimages/roastedvegetables.xml", "roas
 
 local _require = GLOBAL.require
 
+-- === Starting items ===
+-- warly.lua reads this list when its file is loaded, which happens after modmain.lua.
+-- The character selection screen reads it too.
+TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.WARLY = {
+    "portablecookpot_item", "pumpkin", "bird_egg", "tomato", "onion",
+}
+
+-- Tomato and onion have no icon under their own name: without this, the selection screen shows empty slots
+TUNING.STARTING_ITEM_IMAGE_OVERRIDE.tomato = { atlas = "images/inventoryimages3.xml", image = "quagmire_tomato.tex" }
+TUNING.STARTING_ITEM_IMAGE_OVERRIDE.onion  = { atlas = "images/inventoryimages3.xml", image = "quagmire_onion.tex" }
+
+-- Option: start with the Chef Pouch equipped
+if GetModConfigData("start_with_pouch") then
+    AddPrefabPostInit("warly", function(inst)
+        if inst.components.inventory == nil then return end -- server only
+
+        local original_on_new_spawn = inst._OnNewSpawn
+        inst._OnNewSpawn = function(player)
+            if original_on_new_spawn ~= nil then
+                original_on_new_spawn(player)
+            end
+            player.components.inventory:Equip(GLOBAL.SpawnPrefab("spicepack"))
+        end
+    end)
+end
+
 AddPrefabPostInit("warly", function(inst)
     -- === PHASE 1 ===
-    inst.starting_inventory = {}
     inst:RemoveTag("expertchef")
     inst:RemoveTag("professionalchef")
 

@@ -28,7 +28,6 @@ scripts/
 ```lua
 AddPrefabPostInit("warly", function(inst)
     -- Sans guard : fonctionne même sans TheWorld
-    inst.starting_inventory = {}
     inst:RemoveTag("expertchef")
     inst:RemoveTag("professionalchef")
 
@@ -47,9 +46,9 @@ end)
 → Pour modifier `hunger:SetMax()` : utiliser **`AddPrefabPostInit`**, qui s'exécute après toute l'initialisation vanilla.  
 → `AddComponentPostInit` est utile uniquement si la valeur n'est pas réécrite par le prefab ensuite.
 
-### `starting_inventory` et `RemoveTag` sans `TheWorld`
+### `RemoveTag` sans `TheWorld`
 
-Ces deux opérations ne nécessitent pas `TheWorld` — elles modifient directement la table Lua de l'entité. Elles peuvent (et doivent) être appelées sans guard.
+`RemoveTag` ne nécessite pas `TheWorld` : il peut être appelé sans guard. Les objets de départ ne se règlent plus ici, mais dans `TUNING` : voir « Objets de départ (étape 16) » en fin de fichier.
 
 ### Accès aux recettes depuis `modmain.lua`
 
@@ -967,3 +966,25 @@ En vanilla, les plats de Warly ne sont enregistrés que dans `portablecookpot`, 
 ### Marmite des archives (`archive_cookpot`)
 
 Marmite fixe des archives (grottes), avec sa propre table de recettes. Une boucle sur `EXCLUSIVE_DISHES` y copie les recettes de `cookpot`. Elle doit rester **après** toutes les définitions de recettes, sinon elle copie des `nil`. Pour tester : `c_spawn("archive_cookpot")`.
+
+---
+
+## Objets de départ (étape 16)
+
+Marmite portable, citrouille, œuf (`bird_egg`), tomate, oignon. Option `start_with_pouch` (OFF par défaut) : Chef Pouch équipé en plus. Testé en jeu.
+
+### La liste : `TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.WARLY`
+
+`warly.lua` copie cette liste au chargement de son fichier, qui a lieu **après** `modmain.lua` (`main.lua` appelle `LoadMods` avant de charger les prefabs). La modifier dans `modmain.lua` suffit donc, et l'écran de sélection du personnage affiche aussi les bons objets. Ne pas remettre `inst.starting_inventory = ...` dans le post-init : cela remplacerait la liste sans changer l'écran de sélection.
+
+### Icônes de l'écran de sélection
+
+L'écran cherche `<prefab>.tex`. La tomate et l'oignon n'ont pas d'icône à leur nom (en jeu, `veggies.lua` utilise `quagmire_tomato` et `quagmire_onion`). `TUNING.STARTING_ITEM_IMAGE_OVERRIDE` indique la bonne image.
+
+### Le Chef Pouch : équipé, pas donné
+
+Les objets de la liste passent par `Inventory:GiveItem`. Un sac ne va pas dans une case (`cangoincontainer = false`) : il finirait sur le curseur, ou au sol à la manette. Il est donc équipé via `inst._OnNewSpawn`, que `player_common.lua` appelle après la distribution des objets, pour un nouveau personnage seulement (`OnLoad` l'efface). Conséquence : le sac n'apparaît pas sur l'écran de sélection.
+
+### Tester
+
+Une sauvegarde existante ne reçoit rien. Faire `c_despawn()` puis rechoisir Warly. Chaque nouveau personnage reçoit tous les objets, comme en vanilla.

@@ -118,4 +118,14 @@ configuration_options = {
     },
     default = false,
     },
+    {
+    name    = "start_with_pouch",
+    label   = "Start with the Chef Pouch",
+    hover   = "Warly starts the game with a Chef Pouch equipped",
+    options = {
+        {description = "ON",  data = true},
+        {description = "OFF", data = false},
+    },
+    default = false,
+    },
 }

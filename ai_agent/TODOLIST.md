@@ -130,10 +130,10 @@
     - Piste : retirer le tag `mastercookware` du prefab `portablecookpot` (débloque RUMMAGE/STORE dans `actions.lua` et COOK dans `componentactions.lua` stewer), puis re-bloquer le démontage via `inst.candismantle = function(inst, doer) return doer:HasTag("masterchef") end` (vérifié par `componentactions.lua` portablestructure). Craft (`builder_tag`) et pose (`deployable.restrictedtag`) ne dépendent pas de ce tag → inchangés
   - [x] Recettes Warly dans n'importe quel crockpot, y compris archive crockpot 
 
-- [ ] **16. Objects de départ**
-  - [ ] Mettre citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
-  - [ ] Remettre dans les items de départ (remplace la liste vide de l'étape 2)
-  - [ ] Option Chef Pouch en objet de départ
+- [x] **16. Objects de départ**
+  - [x] Mettre citrouille, oeuf, tomate, oignon (1 exemplaire de chaque)
+  - [x] Remettre dans les items de départ (remplace la liste vide de l'étape 2)
+  - [x] Option Chef Pouch en objet de départ
 
 --- 
 
@@ -161,23 +161,25 @@
   - [ ] Phrases de Warly sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes ?
   - [ ] Autre tests nécessaires pour le mod en général ?
 
-- [ ] **20. Test final en jeu**
-  - [ ] Jouer 1 à 2 années complètes avec Warly
-  - [ ] Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
-
 --- 
 
 # Phase 8 - présentation du mod, visuels
 
-- [ ] **21. Images pour le mod**
+- [ ] **20. Images pour le mod**
   - [ ] Icône du mod dans la modlist DST
   - [ ] Icone du mod sur Steam --> différent ?
 
-- [ ] **22. Documentation**
+- [ ] **21. Documentation**
   - [ ] Document word sur toutes les modifs du mod (repas simplifié)
   - [ ] Document word/excel sur les modifs de repas détaillées
   - [ ] Texte rapide pour description du mod dans la modlist DST
-  - [ ] Texte completpour description du mod dans le workshop DST
+  - [ ] Texte complet pour description du mod dans le workshop DST
+
+# Phase 9 - Avant publication du mod
+
+- [ ] **22. Test final en jeu**
+  - [ ] Jouer 1 à 2 années complètes avec Warly
+  - [ ] Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
 
 - [ ] **23. Visuels d'information**
   - [ ] Visuel repas FIFO : plus de pénalité 2 jours, derniers 2/3/4 repas. Modificateurs modifiés: -25% de gain faim/santé/santé mentale par occurrence dans la liste (Attention 4 fois dans la liste, -100% -> refus de manger !)

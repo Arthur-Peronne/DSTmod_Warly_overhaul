@@ -535,3 +535,38 @@ Détails techniques : sections « Session 14 » de TECHNICAL.md.
 ### Prochaine étape
 
 **Étape 14 — Chef Pouch.** Commencer par « Chef Pouch — repères vanilla » en fin de TECHNICAL.md : le prefab vanilla `spicepack` couvre déjà l'essentiel.
+
+---
+
+## Session 15 — 2026-12-27
+
+### Ce qui a été fait
+
+Étapes 14, 15 et 16 terminées : **la phase 5 (items spéciaux et départ) est finie**. Tout a été testé en jeu par l'utilisateur, avec Warly et un autre personnage.
+
+- **Étape 14, Chef Pouch** : prefab vanilla `spicepack` modifié (8 cases, pourrissement ×0.5, nouveau coût, équipable par Warly seulement).
+- **Étape 15, Portable Crock Pot** : nouveau coût, cuisson à 70 % d'une marmite normale, utilisable par tous. Fabrication, pose et démontage réservés à Warly.
+- **Étape 15, ajout** : les 15 plats exclusifs se cuisinent aussi dans la marmite des archives (`archive_cookpot`).
+- **Étape 16, objets de départ** : marmite portable, citrouille, œuf, tomate, oignon. Option `start_with_pouch`.
+
+Aucun nouveau prefab : tout est dans `modmain.lua` et `modinfo.lua`. Détails techniques : trois dernières sections de TECHNICAL.md.
+
+### Décisions de design
+
+- Marmite portable : **2 marbres** au lieu des 3 prévus.
+- **Marteau** : tout joueur peut replier la marmite portable en objet, comme en vanilla. Conservé, car rien n'est détruit et seul Warly peut la reposer.
+- **Trois plats vanilla retirés** : `freshfruitcrepes`, `potatosouffle`, `dragonchilisalad`. Sans cela, l'ouverture de la marmite portable à tous les aurait rendus cuisinables par n'importe qui.
+- **Chef Pouch posé au sol** : un autre joueur peut le fouiller (d'après le code), comme en vanilla.
+
+### Leçons de debugging
+
+- **Pourrissement à 0.375 au lieu de 0.5 dans le sac** : c'était l'hiver (×0.75 sous 0 °C), pas l'ancien bonus du sac, qui a la même valeur. Vérifier la saison et la température avant tout test de pourrissement.
+- **Avant de retirer une protection vanilla** (tag, restriction), chercher tout ce qu'elle protégeait : `mastercookware` couvrait trois actions, et indirectement les recettes sans `warly_only`.
+
+### Prochaine étape
+
+**Étape 17 — duplication de plats.** Repères vus dans `stewer.lua`, rien n'est codé :
+
+- `Stewer:Harvest` donne déjà plusieurs exemplaires via `recipe.stacksize`, mais ce nombre est fixe pour chaque recette. Il faudra le tirer au hasard à chaque cuisson.
+- `Stewer:StartCooking` mémorise le cuisinier (`chef_id`, sauvegardé). Le mod enveloppe déjà cette fonction pour `WARLY_CURRENT_CHEF`.
+- À décider : qui compte quand Warly cuisine et qu'un autre joueur récolte, et si l'expérience est liée au personnage ou au monde.
