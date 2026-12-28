@@ -1,3 +1,4 @@
 .~lock.*
 /Ressources
 .DS_Store
+__pycache__/
