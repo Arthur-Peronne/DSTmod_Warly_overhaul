@@ -180,11 +180,15 @@
 
 # Phase 9 - Avant publication du mod
 
-- [ ] **22. Test final en jeu**
+- [ ] **22. Test final solo**
   - [ ] Jouer 1 à 2 années complètes avec Warly
-  - [ ] Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
 
-- [ ] **23. Visuels d'information**
+- [ ] **23. Test final multi** Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
+  - [ ] Vérifier options mod client (affichage HUD et hauteur)
+
+
+
+- [ ] **24. Visuels d'information**
   - [ ] Visuel repas FIFO : plus de pénalité 2 jours, derniers 2/3/4 repas. Modificateurs modifiés: -25% de gain faim/santé/santé mentale par occurrence dans la liste (Attention 4 fois dans la liste, -100% -> refus de manger !)
   - [ ] Visuel suppression épices, et deux objects associés (3 transformées en plats, total de 15 plats)
   - [ ] Visuel pouvoirs Warly : plat spécial cuisinable dans crockpot normal, chaque plat spécial plat préféré, durée effets +50%, chances de produit crockpot multiple (-> 1.5 espérance)

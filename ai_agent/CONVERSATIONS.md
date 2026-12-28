@@ -570,3 +570,62 @@ Aucun nouveau prefab : tout est dans `modmain.lua` et `modinfo.lua`. Détails te
 - `Stewer:Harvest` donne déjà plusieurs exemplaires via `recipe.stacksize`, mais ce nombre est fixe pour chaque recette. Il faudra le tirer au hasard à chaque cuisson.
 - `Stewer:StartCooking` mémorise le cuisinier (`chef_id`, sauvegardé). Le mod enveloppe déjà cette fonction pour `WARLY_CURRENT_CHEF`.
 - À décider : qui compte quand Warly cuisine et qu'un autre joueur récolte, et si l'expérience est liée au personnage ou au monde.
+
+---
+
+## Session 16 — 2026-12-27 (suite)
+
+### Ce qui a été fait
+
+Étapes 17, 17bis et 18 terminées : **la phase 6 (duplication de plats) est finie**. Tout a été testé en jeu par l'utilisateur.
+
+- **Étape 17, indicateur visuel** : nombre d'objets affiché en haut à droite du plat prêt, avec une position réglée pour chaque type de marmite.
+- **Étape 17bis, duplication** : nouveau composant `warly_cookingexperience`, qui compte les cuissons par plat et tire de 1 à 5 portions.
+- **Étape 18, option** : `duplication_max_cooks` (10, 20, 50 par défaut, 100 ou OFF).
+
+Détails techniques : section « Duplication de plats » de TECHNICAL.md.
+
+### Décisions de design
+
+- Le nombre de portions est **tiré au lancement** de la cuisson et révélé à la fin.
+- **Tout joueur qui récolte** reçoit toutes les portions.
+- L'expérience est **propre au personnage** et perdue s'il change de personnage.
+- **Une cuisson = 1 point**, quel que soit le nombre d'objets, notamment pour que 15 dragées ne donnent pas trop d'expérience d'un coup.
+- **Tirage bas = meilleur résultat**, comme dans les jeux de rôle.
+- Les **dragées** sont multipliées aussi : 3 × portions.
+- En mode **OFF**, l'expérience continue d'être comptée.
+
+### Prochaine étape
+
+**Phase 7, étape 19 — tests divers**, dans une nouvelle conversation :
+
+- Phrases de Warly sur la Portable Crock Pot et le Chef Pouch : vérifier d'abord ce que vanilla fournit.
+- Autres tests généraux. Suggestion : un serveur dédié avec un deuxième joueur, pour vérifier côté client le chiffre sur la marmite, le HUD et les restrictions de Warly.
+
+---
+
+## Session 17 — 2026-12-28
+
+### Ce qui a été fait
+
+Finitions de la phase 6, testées en jeu par l'utilisateur, sauf l'option client.
+
+- **Halo doré** derrière la marmite à partir de 2 portions, plus grand et plus intense jusqu'à 5. Nouveaux fichiers : `anim/warly_pot_halo.zip` et `tools/make_halo.py`.
+- **Chiffre** en gris chaud au lieu de blanc.
+- **Option OFF** : retour complet à l'affichage vanilla, y compris pour les dragées.
+- **HUD de la mémoire alimentaire** : `show_hud` et `hud_y_offset` deviennent des options client. **À tester avec d'autres joueurs.**
+
+Détails techniques : sections « Duplication de plats » et « Options serveur et options client » de TECHNICAL.md.
+
+### Décisions de design
+
+- **Halo doré plutôt que blanc**, étoiles ou pile de plats : il évoque la réussite et devait mieux ressortir sur la neige. Le chiffre est conservé pour l'information exacte.
+- **Taille du halo propre à chaque marmite** : normale +10 %, archives inchangée, portable −10 %.
+- **Le chiffre ne suit pas la lumière ambiante** : trop complexe pour l'intérêt.
+
+### Prochaine étape
+
+**Phase 7, étape 19 — tests divers**, dans une nouvelle conversation :
+
+- Phrases de Warly sur la Portable Crock Pot et le Chef Pouch : vérifier d'abord ce que vanilla fournit.
+- Tests à plusieurs, si possible sur un serveur dédié : options client du HUD, chiffre et halo sur la marmite, restrictions de Warly.

@@ -172,7 +172,7 @@ Chaque multiplicateur (1re, 2e, 3e, 4e occurrence) est réglable indépendamment
 Valeurs par défaut : 0.75 / 0.50 / 0.25 / 0.00.
 Options: 0.00, 0.05, 0.10, 0.15, ......, 0.95, 1.00 pour chacune des 4 valeurs 
 
-### Position verticale du HUD mémoire (`hud_y_offset`)
+### Position verticale du HUD mémoire (`hud_y_offset`) : CLIENT x2
 ON/OFF
 Et décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
 Options : 80 / 100 / 116 (défaut) / 140 / 160 / 200.

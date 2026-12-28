@@ -78,6 +78,7 @@ configuration_options = {
     {
     name    = "show_hud",
     label   = "Food memory HUD",
+    client  = true,
     options = {
         {description = "ON",  data = true},
         {description = "OFF", data = false},
@@ -87,6 +88,7 @@ configuration_options = {
     {
     name    = "hud_y_offset",
     label   = "Food memory HUD position",
+    client  = true,
     options = {
         {description = "Very high (80)",    data = 80},
         {description = "High (100)",        data = 100},

@@ -8,6 +8,7 @@ scripts/
   warly_config.lua                   ← constantes (N par seuil, malus, listes de plats)
   components/
     warly_foodmemory.lua             ← nouveau composant (remplace foodmemory pour Warly)
+    warly_cookingexperience.lua      ← nouveau composant (cuissons par plat, tirage des portions)
   prefabs/
     warly_dishes.lua                 ← 15 plats exclusifs
 ```
@@ -278,7 +279,7 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
 **Pattern correct** : lire la valeur au niveau du callback parent et capturer dans une variable locale :
 ```lua
 AddClassPostConstruct("widgets/statusdisplays", function(self)
-    local y_offset = GetModConfigData("hud_y_offset") or 116  -- ← ici
+    local y_offset = GetModConfigData("hud_y_offset", true) or 116  -- ← ici (true = réglage du joueur)
 
     self.inst:DoStaticTaskInTime(0, function()
         -- y_offset est accessible ici via closure
@@ -286,6 +287,16 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
     end)
 end)
 ```
+
+### Options serveur et options client
+
+Par défaut, une option est choisie par l'hôte et vaut pour tous les joueurs. `show_hud` et `hud_y_offset` ne changent que l'affichage : chaque joueur les règle pour lui-même.
+
+- **`modinfo.lua`** : `client = true` dans l'option la retire de l'écran de configuration du serveur. Le joueur la règle depuis le menu Mods de l'écran principal. Cet écran montre aussi les options serveur, mais elles n'y ont pas d'effet sur le serveur rejoint.
+- **`modmain.lua`** : `GetModConfigData("nom", true)` lit le réglage du joueur. Sans `true`, on lit celui du serveur.
+- `memory_size` est aussi lue par le HUD, mais reste une option serveur : c'est une règle du jeu.
+
+Reste à tester avec plusieurs joueurs. Le mod doit être installé chez tous les joueurs, même sans Warly (`all_clients_require_mod = true`).
 
 ### Assets UIAnim pour les badges de style DST
 
@@ -988,3 +999,103 @@ Les objets de la liste passent par `Inventory:GiveItem`. Un sac ne va pas dans u
 ### Tester
 
 Une sauvegarde existante ne reçoit rien. Faire `c_despawn()` puis rechoisir Warly. Chaque nouveau personnage reçoit tous les objets, comme en vanilla.
+
+---
+
+## Duplication de plats (étapes 17, 17bis et 18)
+
+Quand Warly cuisine, la marmite peut donner de 1 à 5 exemplaires du plat. Les chances augmentent avec le nombre de fois où il a cuisiné ce plat. Testé en jeu avec Warly et un autre personnage.
+
+| Élément | Où |
+|---|---|
+| Chances et seuil d'expérience | `DUPLICATION_CHANCES`, `DUPLICATION_MAX_COOKS` dans `warly_config.lua` |
+| Expérience et tirage | composant `warly_cookingexperience` |
+| Portions dans la marmite, récolte | `AddComponentPostInit("stewer")` dans `modmain.lua` |
+| Chiffre et halo sur la marmite | boucle sur `POT_DISPLAY` dans `modmain.lua` |
+| Image du halo | `anim/warly_pot_halo.zip`, fabriquée par `tools/make_halo.py` |
+| Réglage | option `duplication_max_cooks` : 10, 20, 50 (défaut), 100 ou OFF (`false`) |
+
+### Déroulement
+
+1. **Lancement de la cuisson** : tirage du nombre de portions, stocké dans `stewer.warly_portions` (sauvegardé avec la marmite), puis +1 cuisson pour ce plat.
+2. **Fin de la cuisson** : le nombre d'objets s'affiche en haut à droite du plat, s'il dépasse 1. À partir de 2 portions, un halo doré apparaît derrière la marmite.
+3. **Récolte** : le joueur qui récolte reçoit tout, même si ce n'est pas Warly.
+
+### Le tirage
+
+Progression = `min(cuissons / DUPLICATION_MAX_COOKS, 1)`. Chaque chance ci-dessous est multipliée par la progression ; le reste donne 1 plat.
+
+| Portions | 5 | 4 | 3 | 2 | 1 |
+|---|---|---|---|---|---|
+| Chance à expérience maximale | 1 % | 4 % | 9 % | 16 % | 70 % |
+| Tirage correspondant | < 0.01 | < 0.05 | < 0.14 | < 0.30 | ≥ 0.30 |
+
+Moyenne à expérience maximale : 1.5 plat par cuisson. Le tirage précède l'ajout d'expérience : la première cuisson d'un plat donne donc toujours 1 exemplaire.
+
+### Points à retenir
+
+- **Expérience liée au personnage** : elle est sauvegardée avec lui, le suit dans les grottes, et disparaît s'il change de personnage. Une cuisson compte pour 1, quel que soit le nombre d'objets obtenus.
+- **Autres personnages** : ils n'ont pas le composant, donc toujours 1 portion.
+- **Récolte** : `Stewer:Harvest` lit `recipe.stacksize`. Cette table est partagée par toutes les marmites : le mod la modifie pendant l'appel vanilla, puis la restaure aussitôt.
+- **Dragées (`jellybean`)** : la recette en donne déjà 3, multipliés par les portions. Le chiffre affiché compte les objets (jusqu'à 15).
+- **`NO_DUPLICATION`** : `wetgoop` (plat raté) et `batnosehat` (non empilable, la récolte planterait). Y ajouter tout futur plat non empilable.
+- **Marmite brûlée** : un seul plat tombe, comme en vanilla.
+- **OFF** : comportement vanilla, toujours 1 portion, sans chiffre (même pour les dragées) ni halo. Une marmite lancée avant le passage à OFF ne donne plus qu'une portion. L'expérience continue d'être comptée et revient si l'option est réactivée.
+
+### Le chiffre et le halo
+
+- **Deux nombres différents** : le chiffre compte les objets, le halo suit les portions. Trois dragées sont un tirage normal : chiffre 3, pas de halo.
+- **Réseau** : `net_smallbyte` pour les objets (63 au maximum), `net_tinybyte` pour les portions (7 au maximum), déclarés côté serveur **et** client. Chaque client dessine son propre chiffre et son propre halo, sur des entités locales attachées à la marmite.
+- **Mise à jour** : `RunAfter` ajoute une action après les fonctions existantes du stewer (fin de cuisson, chargement, pourrissement, récolte, arrêt).
+- **Position du chiffre** : `up` est une hauteur dans le monde, `right` un décalage à l'écran. Valeurs réglées en jeu : 2.3 / 32 pour `cookpot` et `archive_cookpot`, 1.8 / 26 pour `portablecookpot`.
+- **Couleur du chiffre** : gris chaud (0.78, 0.72, 0.58), car le blanc pur était agressif la nuit.
+- **Halo derrière la marmite** : `SetFinalOffset(-1)`.
+- **Lumière** : le halo est une image du monde, il s'assombrit la nuit (`SetLightOverride` permettrait de l'éviter). Le chiffre est un `Label` : il garde sa couleur dans le noir. L'assombrir demanderait de mesurer la lumière en continu, idée abandonnée car trop complexe pour l'intérêt.
+
+### Régler le halo
+
+| Réglage | Où |
+|---|---|
+| Intensité par nombre de portions | `HALO_INTENSITY` dans `modmain.lua` (0.75 / 0.8 / 0.85 / 0.9 pour 2 / 3 / 4 / 5) |
+| Taille par marmite | `POTS` dans `tools/make_halo.py` (normale 1.10, archives 1.00, portable 0.90) |
+| Taille par nombre de portions, couleurs, rayons, vitesse | haut de `tools/make_halo.py` |
+
+Après une modification du script, le relancer depuis la racine du projet : `python3 tools/make_halo.py`. Il crée une animation en boucle par marmite et par nombre de portions, de `cookpot_2` à `portablecookpot_5`.
+
+### Tester
+
+Console en REMOTE. Fixer l'expérience, puis simuler 10 000 tirages :
+
+```lua
+ThePlayer.components.warly_cookingexperience.cooks.meatballs = 25
+```
+```lua
+local e = ThePlayer.components.warly_cookingexperience; local n = {0,0,0,0,0}; for i = 1, 10000 do local p = e:RollPortions("meatballs"); n[p] = n[p] + 1 end; c_announce(table.concat(n, " / "))
+```
+
+| Progression | Attendu (1 / 2 / 3 / 4 / 5 plats) |
+|---|---|
+| 0 % ou OFF | 10000 / 0 / 0 / 0 / 0 |
+| 50 % (25 cuissons par défaut) | ~8500 / 800 / 450 / 200 / 50 |
+| 100 % | ~7000 / 1600 / 900 / 400 / 100 |
+
+Terminer aussitôt la cuisson de la marmite la plus proche :
+
+```lua
+local s = c_findnext("cookpot").components.stewer; s:LongUpdate(s:GetTimeToCook())
+```
+
+Afficher un niveau de halo sur une marmite dont le plat est prêt (ne change que l'affichage, pas la récolte) :
+
+```lua
+local p = c_findnext("cookpot"); p._warly_count:set(5); p._warly_portions:set(5)
+```
+
+Neige immédiate, puis nuit :
+
+```lua
+TheWorld:PushEvent("ms_setseason", "winter"); TheWorld:PushEvent("ms_setsnowlevel", 1)
+```
+```lua
+TheWorld:PushEvent("ms_setphase", "night")
+```
