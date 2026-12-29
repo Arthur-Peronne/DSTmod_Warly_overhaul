@@ -104,7 +104,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Spicy burger       | `spicyburger`         | 2 peppers + 1 meat value          | Non-edible | Meat  | +3  | +37.5 | +10    | +40°C               | 1 jour |
 | Asparagazpacho     | `gazpacho`            | 2 asparagus + 2 ices              | Non-edible | Veggie| +3  | +25   | +10    | -40°C               | 1 jour |
 | Fish cordon bleu   | `frogfishbowl`        | 2 frog legs + 1 fish value        | Non-edible | Meat  | +20 | +37.5 | -10    | Wetness immunity    | 1 jour |
-| Glowberry mousse   | `glowberrymousse`     | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
+| Glowberry mousse   | `glowberrymousse`     | 1 wormlight (ou 2 wormlight_lesser) + 2 fruit value | Non-edible, meat | Veggie| +3  | +25   | +10    | Émission de lumière (rayon torch / miner hat) | 1 jour |
 
 NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
@@ -123,8 +123,8 @@ NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
 | Plat                  | Code                  | Ingrédients                         | Exclusions | Type  | HP  | Faim  | Sanité | Effet                             | Durée  |
 |-----------------------|-----------------------|-------------------------------------|------------|-------|-----|-------|--------|-----------------------------------|--------|
-| Spiky fruit rolls           | `spikyrolls`          | 2 pomegranate + 1 cactus            | Non-edible | Veggie| -3  | +25   | +10    | +20% damage given                 | 1 jour |
-| Roasted vegetables    | `roastedvegetables`   | 2 garlics + 1 vegetable value       | Non-edible | Veggie| +15 | +25   | +5     | -20% damage taken                 | 1 jour |
+| Spiky fruit rolls           | `spikyrolls`          | 2 pomegranate + 1 cactus            | Non-edible, meat | Veggie| -3  | +25   | +10    | +20% damage given                 | 1 jour |
+| Roasted vegetables    | `roastedvegetables`   | 2 garlics + 1 vegetable value       | Non-edible, meat | Veggie| +15 | +25   | +5     | -20% damage taken                 | 1 jour |
 | Volt goat chaud-froid | `voltgoatjelly`       | 1 volt goat horn + 1 honey + 1 ice  | /          | All   | +3  | +37.5 | +5     | electric damage | 1 jour |
 
 ---

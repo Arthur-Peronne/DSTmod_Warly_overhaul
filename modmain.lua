@@ -1004,6 +1004,7 @@ local spikyrolls = {
         local pomegranate = (names.pomegranate or 0) + (names.pomegranate_cooked or 0)
         return pomegranate >= 2
             and cactus >= 1
+            and not tags.meat
             and not tags.inedible
     end),
     priority = 30,
@@ -1033,6 +1034,7 @@ local roastedvegetables = {
         -- Garlic itself counts as 1 veggie: 2 garlics + 1 veggie value = 3
         return garlic >= 2
             and tags.veggie and tags.veggie >= 3
+            and not tags.meat
             and not tags.inedible
     end),
     priority = 30,
