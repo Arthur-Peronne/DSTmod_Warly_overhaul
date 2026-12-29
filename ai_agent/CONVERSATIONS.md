@@ -674,3 +674,45 @@ Pour un choix de design, donner d'abord des observations et des idées. Ne fourn
 - Expliquer dans la description du mod où trouver les options du HUD : menu principal → Mods, pas dans Host Game.
 - Les tests à plusieurs restent à faire (étape 23) : options client du HUD, chiffre et halo sur la marmite, restrictions de Warly.
 - Ménage possible : anciens blocs commentés dans `modmain.lua` et `warly_foodmemory.lua`.
+
+---
+
+## Session 19 — 2026-12-29
+
+### Ce qui a été fait
+
+Suite et fin de l'étape 19 : relecture complète du code, comparé au code vanilla. **La phase 7 est terminée.**
+
+**Trois bugs corrigés**, chacun vérifié en jeu avant et après :
+
+- **HUD figé dans un monde sans grottes** : la variable réseau de la mémoire était déclarée deux fois. Elle l'est maintenant une seule fois, sur le serveur et tous les clients.
+- **Lumière de la glowberry mousse** : le rayon baissait trop tôt côté serveur. Le même fondu tourne maintenant des deux côtés.
+- **Option de mémoire réduite en cours de partie** : des repas absents du HUD comptaient encore.
+
+**Nettoyage** de `modmain.lua`, `warly_foodmemory.lua` et `warly_dishes.lua` : code commenté et code inutile supprimés (post-init `portableblender`, `oneatenfn` et `prefabs` des recettes), deux hooks `stewer` fusionnés, commentaires traduits en anglais.
+
+Testés après le nettoyage : plats exclusifs dans les marmites normale et portable, autre personnage, grim galette, fish cordon bleu, volt goat, HUD, portions multiples, marmites détruites au marteau et à la torche, mort et résurrection (la mémoire est conservée).
+
+**Non testé** : la manette, et tout ce qui se joue à plusieurs.
+
+Détails techniques dans TECHNICAL.md : « `net_string` », « Taille de la mémoire », « Le fondu doit tourner sur le serveur aussi ».
+
+### Décisions de design
+
+- **Portail céleste** : l'âge du joueur est conservé, mais l'expérience de cuisine et les derniers plats s'effacent. On n'y touche pas.
+
+### Leçons de debugging
+
+- **Tester aussi un monde sans grottes** : serveur et client y sont le même programme, ce qui révèle d'autres bugs.
+- Lancer `sync-warly` avant de tester une correction, et reproduire le bug avec l'ancien code d'abord.
+- `c_despawn()` n'est pas un vrai changement de personnage : il remet l'âge à 0.
+- Chercher `duplicate lua` et `LUA ERROR` dans les logs, même quand tout semble marcher.
+
+### Prochaine étape
+
+**Phase 8, étape 20 — images du mod.** Idée proposée, pas encore validée : la tête de Warly devant le halo doré, avec la marmite au premier plan. Une seule illustration carrée, réduite en 128×128 pour le jeu.
+
+À ajouter aux tests à plusieurs (étape 23) :
+
+- un autre joueur voit Warly manger, sans erreur dans son log ;
+- il reste éclairé près de Warly après une glowberry mousse.

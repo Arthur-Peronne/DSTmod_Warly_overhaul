@@ -73,14 +73,17 @@ if GetModConfigData("start_with_pouch") then
 end
 
 AddPrefabPostInit("warly", function(inst)
-    -- === PHASE 1 ===
+    -- === Vanilla traits removed ===
     inst:RemoveTag("expertchef")
     inst:RemoveTag("professionalchef")
 
-    -- === PHASE 2 : FIFO food memory===
+    -- === FIFO food memory ===
+    -- Network variable: must exist on the server and on every client
+    inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
+
     if inst.components.eater then
 
-        -- Delete vanilla foodmemory vanilla
+        -- Remove the vanilla food memory
         if inst.components.foodmemory then
             inst:RemoveComponent("foodmemory")
         end
@@ -91,15 +94,6 @@ AddPrefabPostInit("warly", function(inst)
         -- Experience on each dish (dish duplication)
         inst:AddComponent("warly_cookingexperience")
 
-        -- Network variable (server only — guarded by eater component)
-        inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
-
-        -- -- Send the initial queue state (needed for loaded saves where OnLoad populated the queue)
-        -- inst:DoStaticTaskInTime(0, function()
-        --     if inst.components.warly_foodmemory then
-        --         inst._warly_mem_str:set(table.concat(inst.components.warly_foodmemory.queue, ","))
-        --     end
-        -- end)
         -- Send the memory size, then the dishes, to the HUD: "3,meatballs,moqueca"
         local function SyncMemory()
             local memory = inst.components.warly_foodmemory
@@ -114,10 +108,6 @@ AddPrefabPostInit("warly", function(inst)
         inst:DoPeriodicTask(10, SyncMemory)    -- the size grows with Warly's age
 
         -- Dish multiplier
---        inst.components.eater.custom_stats_mod_fn = function(i, hp, hunger, sanity, food, feeder)
---            local mult = i.components.warly_foodmemory:GetMultiplier(food.prefab)
---            return hp * mult, hunger * mult, sanity * mult
---        end
         inst.components.eater.custom_stats_mod_fn = function(i, hp, hunger, sanity, food, feeder)
             local mult = i.components.warly_foodmemory:GetMultiplier(food.prefab)
             if GLOBAL.WARLY_CONFIG.IS_EXCLUSIVE[food.prefab] then
@@ -157,7 +147,6 @@ AddPrefabPostInit("warly", function(inst)
             if data.food ~= nil and not data.food:HasTag("potion") then
                 local occ = i.components.warly_foodmemory:GetOccurrences(data.food.prefab)
                 i.components.warly_foodmemory:RememberFood(data.food.prefab)
-                -- inst._warly_mem_str:set(table.concat(i.components.warly_foodmemory.queue, ","))
                 SyncMemory()
                 if occ > 0 and i.components.talker ~= nil then
                     local speech_keys = { "SAME_OLD_1", "SAME_OLD_2", "SAME_OLD_4", "SAME_OLD_5" }
@@ -183,12 +172,6 @@ AddPrefabPostInit("portableblender_item", function(inst)
     end
 end)
 
-AddPrefabPostInit("portableblender", function(inst)
-    if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then return end
-    if inst.components.prototyper ~= nil then
-        inst.components.prototyper.restrictedtag = "nobody"
-    end
-end)
 
 -- Disable crafting of spice equipment
 local AllRecipes = GLOBAL.AllRecipes
@@ -261,8 +244,6 @@ AddPrefabPostInit("portablecookpot", function(inst)
     end
 end)
 
-----
-
 AddClassPostConstruct("widgets/statusdisplays", function(self)
     if self.owner == nil or self.owner.prefab ~= "warly" then return end
 
@@ -271,13 +252,12 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
     local x_offset = GetModConfigData("hud_offset_x", true) or 0
     local y_offset = GetModConfigData("hud_offset_y", true) or 0
 
-    -- local mem_size_opt = GetModConfigData("memory_size")
 
     local Widget = _require("widgets/widget")
     local Image  = _require("widgets/image")
     local UIAnim = _require("widgets/uianim")
 
-    local mem_net = GLOBAL.net_string(self.owner.GUID, "warly_mem_queue", "warlymemqueueupdate")
+    local mem_net = self.owner._warly_mem_str
 
     self.warly_memory = self:AddChild(Widget("warly_food_memory"))
 
@@ -324,18 +304,7 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             end
         end
 
-        -- local N = GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
-        -- if mem_size_opt ~= nil and mem_size_opt ~= "default" then
-        --     N = mem_size_opt
-        -- elseif GLOBAL.TheWorld and GLOBAL.TheWorld.state then
-        --     local cycles = GLOBAL.TheWorld.state.cycles
-        --     local t = GLOBAL.WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
-        --     local s = GLOBAL.WARLY_CONFIG.MEMORY_SIZES
-        --     if cycles >= t[2] then N = s[3]
-        --     elseif cycles >= t[1] then N = s[2] end
-        -- end
         -- The first element is the memory size, sent by the server
-        -- local N = GLOBAL.tonumber(table.remove(queue, 1)) or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
         local N = GLOBAL.tonumber(table.remove(queue, 1) or "") or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
 
         local beside_clock = PlaceMemory(N)
@@ -350,7 +319,7 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             local slot_x = (i == 1 and avoid_moon) and -30 or 0
             slot:SetPosition(slot_x, -(i - 1) * STEP, 0)
 
-            -- Fond sombre (derrière tout)
+            -- Dark background (behind everything)
             local bg = slot:AddChild(UIAnim())
             bg:GetAnimState():SetBank("status_clear_bg")
             bg:GetAnimState():SetBuild("status_clear_bg")
@@ -358,7 +327,7 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             bg:SetScale(SLOT_SCALE, SLOT_SCALE, 1)
 
 
-            -- Icône du plat (entre fond et contour)
+            -- Dish icon (between background and frame)
             local prefab = queue[#queue + 1 - i]
             if prefab then
                 local icon_name = (GLOBAL.WARLY_CONFIG.ICON_OVERRIDES and GLOBAL.WARLY_CONFIG.ICON_OVERRIDES[prefab]) or prefab
@@ -368,15 +337,9 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
                     icon:SetScale(ICON_SCALE, ICON_SCALE, 1)
                     icon:SetPosition(0, 1, 0)
                 end
-                -- local atlas = GLOBAL.GetInventoryItemAtlas(prefab .. ".tex")
-                -- if atlas then
-                --     local icon = slot:AddChild(Image(atlas, prefab .. ".tex"))
-                --     icon:SetScale(ICON_SCALE, ICON_SCALE, 1)
-                --     icon:SetPosition(0, 1, 0)
-                -- end
             end
 
-            -- Contour doré (au premier plan, par-dessus l'icône)
+            -- Golden frame (in front of the icon)
             local frame = slot:AddChild(UIAnim())
             frame:GetAnimState():SetBank("status_meter")
             frame:GetAnimState():SetBuild("status_meter")
@@ -403,11 +366,6 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
         end)
     end, self.owner)
 
-    -- self.inst:ListenForEvent("cycleschanged", function()
-    --     self.inst:DoStaticTaskInTime(0, function()
-    --         if self.warly_memory ~= nil then RefreshIcons() end
-    --     end)
-    -- end, GLOBAL.TheWorld)
 
     local _SetGhostMode = self.SetGhostMode
     self.SetGhostMode = function(this, ghostmode)
@@ -419,16 +377,8 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
     end
 end)
 
--- === PHASE 4 : Plats exclusifs ===
+-- === Exclusive dishes ===
 
-AddComponentPostInit("stewer", function(self)
-    local orig = self.StartCooking
-    self.StartCooking = function(stewer, doer, ...)
-        GLOBAL.WARLY_CURRENT_CHEF = doer
-        orig(stewer, doer, ...)
-        GLOBAL.WARLY_CURRENT_CHEF = nil
-    end
-end)
 
 -- === Dish duplication ===
 
@@ -446,10 +396,6 @@ local function RollPortions(doer, product)
 end
 
 -- Portions currently in the pot (the product can change: spoiled or haunted)
--- local function GetPortions(stewer)
---     if stewer.product == nil or NO_DUPLICATION[stewer.product] then return 1 end
---     return stewer.warly_portions or 1
--- end
 local function GetPortions(stewer)
     if not GLOBAL.WARLY_CONFIG.DUPLICATION_MAX_COOKS then return 1 end -- option OFF
     if stewer.product == nil or NO_DUPLICATION[stewer.product] then return 1 end
@@ -460,7 +406,9 @@ AddComponentPostInit("stewer", function(self)
     local orig_start = self.StartCooking
     self.StartCooking = function(stewer, doer, ...)
         local was_busy = stewer.targettime ~= nil
+        GLOBAL.WARLY_CURRENT_CHEF = doer -- read by warly_only() while vanilla picks the recipe
         orig_start(stewer, doer, ...)
+        GLOBAL.WARLY_CURRENT_CHEF = nil
         if not was_busy then
             stewer.warly_portions = RollPortions(doer, stewer.product)
         end
@@ -616,8 +564,6 @@ for pot, display in pairs(POT_DISPLAY) do
     end)
 end
 
------ 
-
 local function warly_only(test_fn)
     return function(cooker, names, tags)
         local chef = GLOBAL.WARLY_CURRENT_CHEF
@@ -654,13 +600,12 @@ AddPrefabPostInit("moqueca", function(inst)
 end)
 
 local cooking = _require("cooking")
-cooking.recipes["cookpot"] = cooking.recipes["cookpot"] or {}
 cooking.recipes["cookpot"]["moqueca"] = moqueca
 cooking.recipes["portablecookpot"]["moqueca"] = moqueca
 
 -- ─── bonesoup (bone bouillon) ───────────────────────────────────────────────
--- Stats identiques au vanilla (32 HP / 150 faim / 5 sanité), on ajoute juste
--- la restriction warly_only et l'accès depuis le cookpot normal.
+-- Same stats as vanilla (32 HP / 150 hunger / 5 sanity): we only add
+-- the warly_only restriction and the access from the regular crock pot.
 local bonesoup = {
     name = "bonesoup",
     test = warly_only(function(cooker, names, tags)
@@ -683,12 +628,9 @@ cooking.recipes["cookpot"]["bonesoup"]        = bonesoup
 cooking.recipes["portablecookpot"]["bonesoup"] = bonesoup
 
 -- ─── monstertartare ─────────────────────────────────────────────────────────
--- Seul changement : faim 62.5 → 75. On corrige via AddPrefabPostInit.
+-- Hunger 62.5 -> 75 (post-init below), and at least one real monster meat.
 local monstertartare = {
     name = "monstertartare",
---    test = warly_only(function(cooker, names, tags)
---        return tags.monster and tags.monster >= 2 and not tags.inedible
---    end),
     test = warly_only(function(cooker, names, tags)
         -- At least one real monster meat (raw, cooked, dried); durian (monster=1) can fill the rest
         local monstermeats = (names.monstermeat or 0)
@@ -739,15 +681,6 @@ local frogfishbowl = {
     cooktime   = 2,
     weight     = 1,
     tags       = {"masterfood"},
-    prefabs    = {"buff_moistureimmunity"},
-    -- oneatenfn  = function(inst, eater)
-    --     eater:AddDebuff("buff_moistureimmunity", "buff_moistureimmunity")
-    --     local buff = eater.components.debuffable
-    --         and eater.components.debuffable:GetDebuff("buff_moistureimmunity")
-    --     if buff ~= nil and buff.components.timer ~= nil then
-    --         buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
-    --     end
-    -- end,
     cookbook_category = "portablecookpot",
 }
 
@@ -759,7 +692,6 @@ AddPrefabPostInit("frogfishbowl", function(inst)
             local buff = eater.components.debuffable
                 and eater.components.debuffable:GetDebuff("buff_moistureimmunity")
             if buff ~= nil and buff.components.timer ~= nil then
---                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
                 buff.components.timer:SetTimeLeft("buffover", GLOBAL.WARLY_CONFIG.GetEffectDuration(eater))
             end
         end
@@ -771,9 +703,9 @@ cooking.recipes["portablecookpot"]["frogfishbowl"] = frogfishbowl
 
 
 -- ─── gazpacho (asparagazpacho) ───────────────────────────────────────────────
--- Stats identiques au vanilla (3 HP / 25 faim / 10 sanité).
--- Les champs temperature/temperatureduration gèrent le bonus de froid directement
--- dans le composant edible, sans oneatenfn.
+-- Same stats as vanilla (3 HP / 25 hunger / 10 sanity).
+-- The cold bonus is handled by the edible component
+-- (temperature fields), without oneatenfn.
 local gazpacho = {
     name = "gazpacho",
     test = warly_only(function(cooker, names, tags)
@@ -788,7 +720,7 @@ local gazpacho = {
     hunger              = TUNING.CALORIES_MED,           -- 25
     sanity              = TUNING.SANITY_SMALL,           -- 10
     temperature         = TUNING.COLD_FOOD_BONUS_TEMP,   -- -40
-    temperatureduration = TUNING.TOTAL_DAY_TIME, -- 1 jour
+    temperatureduration = TUNING.TOTAL_DAY_TIME, -- 1 day
     perishtime          = TUNING.PERISH_SLOW,
     cooktime            = 0.5,
     weight              = 1,
@@ -800,11 +732,6 @@ cooking.recipes["portablecookpot"]["gazpacho"] = gazpacho
 
 -- The prefab reads its edible values from the vanilla preparedfoods_warly table,
 -- not from cooking.recipes: override the duration on the instance itself.
--- AddPrefabPostInit("gazpacho", function(inst)
---     if inst.components.edible then
---         inst.components.edible.temperatureduration = TUNING.TOTAL_DAY_TIME
---     end
--- end)
 AddPrefabPostInit("gazpacho", function(inst)
     if inst.components.edible then
         local orig = inst.components.edible.oneaten
@@ -817,9 +744,9 @@ end)
 
 
 -- ─── nightmarepie (grim galette) ─────────────────────────────────────────────
--- Nouvelle recette : 2 nightmare fuels + 1 valeur végétale (vs vanilla : 2 NF + potato + onion)
--- HP corrigé via AddPrefabPostInit : HEALING_TINY (1) → 5
--- On conserve l'oneatenfn vanilla qui swape HP ↔ Sanité en %.
+-- New recipe: 2 nightmare fuels + 1 veggie value (vanilla: 2 fuels + potato + onion)
+-- Health 1 -> 5, set in the post-init below.
+-- The vanilla oneatenfn still swaps health and sanity (in %).
 local nightmarepie = {
     name = "nightmarepie",
     test = warly_only(function(cooker, names, tags)
@@ -828,27 +755,13 @@ local nightmarepie = {
     end),
     priority   = 30,
     foodtype   = GLOBAL.FOODTYPE.VEGGIE,
-    health     = TUNING.HEALING_TINY,   -- 1 (écrasé par AddPrefabPostInit → 5)
+    health     = TUNING.HEALING_TINY,   -- 1 (set to 5 by the post-init below)
     hunger     = TUNING.CALORIES_MED,   -- 25
     sanity     = TUNING.SANITY_TINY,    -- 5
     perishtime = TUNING.PERISH_MED,
     cooktime   = 2,
     weight     = 1,
     tags       = {"masterfood", "unsafefood"},
-    oneatenfn  = function(inst, eater)
-        if eater.components.sanity ~= nil
-            and eater.components.health ~= nil
-            and eater.components.oldager == nil
-        then
-            local sanity_pct = eater.components.sanity:GetPercent()
-            local health_pct = eater.components.health:GetPercent()
-            eater.components.sanity:DoDelta(
-                health_pct * eater.components.sanity.max - eater.components.sanity.current)
-            eater.components.health:DoDelta(
-                sanity_pct * eater.components.health.maxhealth - eater.components.health.currenthealth,
-                nil, "nightmarepie")
-        end
-    end,
     cookbook_category = "portablecookpot",
 }
 
@@ -878,16 +791,6 @@ local voltgoatjelly = {
     cooktime   = 2,
     weight     = 1,
     tags       = {"masterfood"},
-    prefabs    = {"buff_electricattack"},
-    -- oneatenfn  = function(inst, eater)
-    --     -- Buff électrique avec durée 1 jour complet
-    --     eater:AddDebuff("buff_electricattack", "buff_electricattack")
-    --     local buff = eater.components.debuffable
-    --         and eater.components.debuffable:GetDebuff("buff_electricattack")
-    --     if buff ~= nil and buff.components.timer ~= nil then
-    --         buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
-    --     end
-    -- end,
     cookbook_category = "portablecookpot",
 }
 
@@ -900,7 +803,6 @@ AddPrefabPostInit("voltgoatjelly", function(inst)
             local buff = eater.components.debuffable
                 and eater.components.debuffable:GetDebuff("buff_electricattack")
             if buff ~= nil and buff.components.timer ~= nil then
---                buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
                 buff.components.timer:SetTimeLeft("buffover", GLOBAL.WARLY_CONFIG.GetEffectDuration(eater))
             end
         end
@@ -929,7 +831,6 @@ local glowberrymousse = {
     perishtime = TUNING.PERISH_FASTISH,
     cooktime = 1,
     weight = 1,
-    prefabs = {"wormlight_light_greater"},
     tags = {"masterfood"},
     cookbook_category = "portablecookpot",
 }
@@ -999,24 +900,32 @@ local function WormLightGreaterCustomUpdate(inst, dframes)
     end
 end
 
+-- Replace the vanilla fade-out task with ours
+local function StartGlowUpdate(inst)
+    if inst._lighttask ~= nil then
+        inst._lighttask:Cancel()
+    end
+    inst._lighttask = inst:DoPeriodicTask(GLOBAL.FRAMES, WormLightGreaterCustomUpdate, nil, 1)
+    WormLightGreaterCustomUpdate(inst, 0)
+end
+
 AddPrefabPostInit("wormlight_light_fx_greater", function(inst)
     inst._warly_decayframe = GLOBAL.net_ushortint(inst.GUID, "warly_light_decayframe", "warlylightdecaydirty")
 
-    if not GLOBAL.TheWorld or GLOBAL.TheWorld.ismastersim then return end
-
-    inst:ListenForEvent("lightdirty", function()
-        if inst._lighttask ~= nil then
-            inst._lighttask:Cancel()
-            inst._lighttask = nil
+    if GLOBAL.TheWorld.ismastersim then
+        local original_setprogress = inst.setprogress
+        inst.setprogress = function(fx, percent)
+            original_setprogress(fx, percent)
+            StartGlowUpdate(fx)
         end
-        inst._lighttask = inst:DoPeriodicTask(GLOBAL.FRAMES, WormLightGreaterCustomUpdate, nil, 1)
-        WormLightGreaterCustomUpdate(inst, 0)
-    end)
+    else
+        inst:ListenForEvent("lightdirty", StartGlowUpdate)
+    end
 end)
+
 
 local spicyburger = {
     name = "spicyburger",
---    overridesymbolname = "monstertartare",  -- icône empruntée dans la marmite pendant la cuisson
     overridebuild = "warly_dishes_food",
     test = warly_only(function(cooker, names, tags)
         local pepper_count = (names.pepper or 0) + (names.pepper_cooked or 0)

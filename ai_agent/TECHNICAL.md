@@ -227,12 +227,14 @@ end, self.owner)
 Solution DST-standard : **`net_string`**.
 
 ```lua
--- Serveur (AddPrefabPostInit) :
-inst._warly_mem_str = net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
+-- Serveur ET client (AddPrefabPostInit, hors de tout guard) :
+inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
+
+-- Serveur seulement :
 inst._warly_mem_str:set(...)  -- "N,plat1,plat2", voir SyncMemory plus bas
 
--- Client (AddClassPostConstruct) :
-local mem_net = net_string(self.owner.GUID, "warly_mem_queue", "warlymemqueueupdate")
+-- Client (AddClassPostConstruct) : relire la variable existante, ne pas en créer une autre
+local mem_net = self.owner._warly_mem_str
 local encoded = mem_net:value()  -- lire la valeur synchro
 self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les updates
 ```
@@ -245,21 +247,24 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
 
 1. **`GLOBAL.net_string(...)` requis** dans le sandbox mod (comme `GLOBAL.GetString`) — `net_string` n'est pas importé automatiquement.
 
-2. **Ne pas créer le net_string en dehors du guard `eater`** dans `AddPrefabPostInit`. Ce callback s'exécute sur le client ET le serveur. Si le net_string est créé avant le guard, il est enregistré côté client dans `AddPrefabPostInit` ET dans `AddClassPostConstruct` → crash C++ :
-   ```
-   Registering duplicate lua network variable XXXXXXXX in entity warly[GUID]
-   Assert failure 'BREAKPT:' at Entity.cpp
-   ```
-   Ce crash est visible dans le **client log**, pas le server log.
+2. **Déclarer la variable une seule fois par entité, hors de tout guard** (corrigé en session 19). `AddPrefabPostInit` s'exécute sur le serveur et sur chaque client : une déclaration avant `if inst.components.eater then` suffit pour tous. Le HUD lit ensuite `self.owner._warly_mem_str`.
 
-   **Fix** : placer `inst._warly_mem_str = GLOBAL.net_string(...)` à l'intérieur du `if inst.components.eater then` — `eater` est un composant serveur uniquement, donc le net_string n'est créé côté serveur qu'une fois.
+   **Ancienne méthode, à ne pas reprendre** : déclarer dans le guard `eater` côté serveur, puis une seconde fois dans le HUD côté client.
+   - **Monde sans grottes** : serveur et client sont le même programme, donc la variable est créée deux fois. Le serveur écrit dans la première, le HUD lit la seconde : **le HUD ne se met jamais à jour**. Le `client_log.txt` contient :
+     ```
+     [Net] duplicate lua network variable "warly_mem_queue" in entity warly[GUID] ... ; the later declaration replaces the earlier one
+     ```
+     Sur la version 768999 du jeu, c'est un simple avertissement. Nos premières notes parlaient d'un crash (`Assert failure 'BREAKPT:' at Entity.cpp`).
+   - **À plusieurs** : le client d'un autre joueur voit Warly sans avoir déclaré la variable. Conséquence non observée, à vérifier à l'étape 23.
 
 3. **Envoyer l'état initial** via `DoStaticTaskInTime(0)` après `AddComponent` pour les saves chargées (`OnLoad` a déjà peuplé la queue).
 
 4. **Pattern complet** : le serveur envoie `"N,plat1,plat2,..."`, où N est le nombre de slots. Le client ne peut pas calculer N lui-même : le composant `age` n'existe que côté serveur.
    ```lua
-   -- Serveur (dans le guard eater) :
+   -- Serveur et client (avant le guard eater) :
    inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
+
+   -- Serveur (dans le guard eater) :
    local function SyncMemory()
        local memory = inst.components.warly_foodmemory
        if memory == nil then return end
@@ -272,7 +277,7 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
    -- Dans oneat, après RememberFood : SyncMemory()
 
    -- Client (dans AddClassPostConstruct) :
-   local mem_net = GLOBAL.net_string(self.owner.GUID, "warly_mem_queue", "warlymemqueueupdate")
+   local mem_net = self.owner._warly_mem_str
    -- Écouter : ListenForEvent("warlymemqueueupdate", fn, self.owner)
    -- Après découpage de mem_net:value() dans queue :
    local N = GLOBAL.tonumber(table.remove(queue, 1) or "") or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
@@ -285,6 +290,9 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
 
 - L'âge commence à 0, il est sauvegardé, et n'avance ni hors connexion ni en fantôme.
 - Il est conservé lors d'un changement de personnage au portail (`SaveForReroll`) : c'est l'âge du **joueur** dans ce monde, pas celui de Warly.
+- `c_despawn()` ne passe pas par `SaveForReroll` : l'âge retombe à 0. Pour tester un vrai changement de personnage, utiliser le portail céleste (`multiplayer_portal_moonrock` et `moonrockidol`, en surface).
+- Le portail efface en revanche les derniers plats et l'expérience de cuisine : choix assumé (session 19).
+- Si l'option `memory_size` est réduite en cours de partie, la file sauvegardée reste plus longue que N jusqu'au repas suivant. `GetOccurrences` ne compte donc que les N derniers plats.
 
 Tester 4 slots (REMOTE), puis attendre jusqu'à 10 s :
 
@@ -413,6 +421,8 @@ local function warly_only(test_fn)
     end
 end
 ```
+
+Depuis la session 19, ce hook est fusionné avec celui de la duplication : un seul `AddComponentPostInit("stewer")` définit le chef, appelle vanilla, efface le chef, puis tire le nombre de portions.
 
 ### `strict.lua` — assignation de globaux depuis les fonctions Lua
 
@@ -738,6 +748,21 @@ c_announce(tostring(ThePlayer.wormlight.components.spell.duration))
 ```
 
 **Leçon** : toute valeur modifiée à l'exécution doit être testée après un rechargement **et** un passage dans les grottes.
+
+### Le fondu doit tourner sur le serveur aussi (corrigé en session 19)
+
+Notre fondu ne tournait que chez le client. Le serveur gardait la tâche vanilla `OnUpdateLight`, dont le rayon baisse dès le début, sur 960 s. Mesuré dans un monde sans grottes à 576 s : rayon de 1,2 au lieu de 3. Or c'est la lumière du serveur qui compte pour l'obscurité : un joueur proche pourrait se croire éclairé et être attaqué par Charlie (déduit du code, non observé).
+
+**Correctif**, dans `AddPrefabPostInit("wormlight_light_fx_greater")` : `StartGlowUpdate` annule la tâche vanilla et lance la nôtre.
+
+- **Serveur** : appelée après le `setprogress` vanilla, qui démarre ou reprend la lumière.
+- **Client** : appelée sur `lightdirty`, comme avant.
+
+Tester sans attendre, avec la durée par défaut (REMOTE, juste après avoir mangé la mousse, attendu 3) :
+
+```lua
+local fx = ThePlayer.wormlight.fx fx:setprogress(0.6) c_announce(tostring(fx.Light:GetRadius()))
+```
 
 ### Nouveaux globals nécessitant `GLOBAL.` (complète la table de la Phase 4)
 

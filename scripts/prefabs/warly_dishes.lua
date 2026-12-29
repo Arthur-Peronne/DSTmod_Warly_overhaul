@@ -51,17 +51,6 @@ local function MakeDish(data)
         inst.components.edible.temperatureduration = data.temperatureduration or 0
         inst.components.edible.nochill = data.nochill
 
-        -- if data.buff ~= nil then
-        --     inst.components.edible:SetOnEatenFn(function(item, eater)
-        --         eater:AddDebuff(data.buff, data.buff)
-        --         -- Vanilla food buffs are shorter: force a full day
-        --         local buff = eater.components.debuffable
-        --             and eater.components.debuffable:GetDebuff(data.buff)
-        --         if buff ~= nil and buff.components.timer ~= nil then
-        --             buff.components.timer:SetTimeLeft("buffover", TUNING.TOTAL_DAY_TIME)
-        --         end
-        --     end)
-        -- end
         inst.components.edible:SetOnEatenFn(function(item, eater)
             local duration = WARLY_CONFIG.GetEffectDuration(eater)
 

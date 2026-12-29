@@ -5,25 +5,6 @@ local WFoodMemory = Class(function(self, inst)
     self.queue = {}
 end)
 
--- function WFoodMemory:GetMemorySize()
---     local opt = WARLY_MEMORY_SIZE_OPTION
---     if opt ~= nil and opt ~= "default" then
---         return opt
---     end
---     if TheWorld == nil or TheWorld.state == nil then
---         return WARLY_CONFIG.MEMORY_SIZES[1]
---     end
---     local cycles = TheWorld.state.cycles
---     local t = WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
---     local s = WARLY_CONFIG.MEMORY_SIZES
---     if cycles < t[1] then
---         return s[1]
---     elseif cycles < t[2] then
---         return s[2]
---     else
---         return s[3]
---     end
--- end
 function WFoodMemory:GetMemorySize()
     local opt = WARLY_MEMORY_SIZE_OPTION
     if opt ~= nil and opt ~= "default" then
@@ -53,8 +34,10 @@ end
 
 function WFoodMemory:GetOccurrences(prefab)
     local count = 0
-    for _, v in ipairs(self.queue) do
-        if v == prefab then
+    -- Only the last N dishes count (the queue can be longer if the option was reduced)
+    local first = math.max(1, #self.queue - self:GetMemorySize() + 1)
+    for i = first, #self.queue do
+        if self.queue[i] == prefab then
             count = count + 1
         end
     end
