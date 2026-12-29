@@ -158,13 +158,13 @@
 
 ## Phase 7 — Tests finaux
 
-- [ ] **19. Tests divers**
+- [x] **19. Tests divers**
   - [x] ~~Phrases sur les plats vanilla~~ (SAME_OLD liés aux occurrences — fait en Phase 2)
   - [x] Phrases sur les nouveaux plats (fait en étape 11) 
   - [x] Refaire tests nourriture préférée Warly et peremption (orange/rouge)
   - [x] Plats 2/3/4 dépend de l'âge de Warly, pas du monde
   - [x] Interférences HUD avec sacs et lune...
-  - [ ] Vérifier bugs !
+  - [x] Vérifier bugs !
   - [x] Supprimer code non nécessaire (commenté, et éventuellement non commenté -> fonctions et variables obsolètes etc.)
   - [x] Autres tests nécessaires pour le mod en général ?
 
@@ -174,8 +174,8 @@
 # Phase 8 - présentation du mod, visuels
 
 - [ ] **20. Images pour le mod**
-  - [ ] Icône du mod dans la modlist DST
-  - [ ] Icone du mod sur Steam --> différent ?
+  - [ ] Icone du mod sur Steam 
+  - [ ] Icône du mod dans la modlist DST. 
 
 - [ ] **21. Documentation**
   - [ ] Document word sur toutes les modifs du mod (repas simplifié)

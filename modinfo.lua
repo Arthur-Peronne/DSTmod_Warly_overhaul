@@ -1,5 +1,5 @@
-name = "Warly Overhaul"
-description = "A complete rework of Warly: FIFO food memory, seasonings transformed into dishes, and various QoL modifications."
+name = "Alternative Warly"
+description = "A complete rework of Warly: food memory with the last N dishes, seasonings transformed into dishes, and various QoL modifications."
 author = "Arthur P"
 version = "0.1.0"
 
@@ -12,8 +12,8 @@ reign_of_giants_compatible = false
 all_clients_require_mod = true
 client_only_mod = false
 
-icon_atlas = nil
-icon = nil
+icon_atlas = "modicon.xml"
+icon = "modicon.tex"
 
 local MULTIPLIER_OPTIONS = {
     {description = "0.00", data = 0.00},
