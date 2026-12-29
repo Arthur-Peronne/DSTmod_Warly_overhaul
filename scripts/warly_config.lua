@@ -3,7 +3,7 @@
 
 WARLY_CONFIG = {
 
-    -- FIFO memory queue size thresholds (in days / world cycles)
+    -- FIFO memory queue size thresholds (in days survived by the player)
     MEMORY_DAY_THRESHOLDS = { 35, 70 },
     MEMORY_SIZES          = { 2, 3, 4 },
 

@@ -229,7 +229,7 @@ Solution DST-standard : **`net_string`**.
 ```lua
 -- Serveur (AddPrefabPostInit) :
 inst._warly_mem_str = net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
-inst._warly_mem_str:set(table.concat(queue, ","))  -- après chaque RememberFood
+inst._warly_mem_str:set(...)  -- "N,plat1,plat2", voir SyncMemory plus bas
 
 -- Client (AddClassPostConstruct) :
 local mem_net = net_string(self.owner.GUID, "warly_mem_queue", "warlymemqueueupdate")
@@ -256,21 +256,41 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
 
 3. **Envoyer l'état initial** via `DoStaticTaskInTime(0)` après `AddComponent` pour les saves chargées (`OnLoad` a déjà peuplé la queue).
 
-4. **Pattern complet** :
+4. **Pattern complet** : le serveur envoie `"N,plat1,plat2,..."`, où N est le nombre de slots. Le client ne peut pas calculer N lui-même : le composant `age` n'existe que côté serveur.
    ```lua
    -- Serveur (dans le guard eater) :
    inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
-   inst:DoStaticTaskInTime(0, function()
-       inst._warly_mem_str:set(table.concat(inst.components.warly_foodmemory.queue, ","))
-   end)
-   -- Dans oneat, après RememberFood :
-   inst._warly_mem_str:set(table.concat(i.components.warly_foodmemory.queue, ","))
+   local function SyncMemory()
+       local memory = inst.components.warly_foodmemory
+       if memory == nil then return end
+       local parts = { memory:GetMemorySize() }
+       for _, dish in ipairs(memory.queue) do table.insert(parts, dish) end
+       inst._warly_mem_str:set(table.concat(parts, ","))
+   end
+   inst:DoStaticTaskInTime(0, SyncMemory) -- état initial, sauvegarde chargée
+   inst:DoPeriodicTask(10, SyncMemory)    -- N augmente avec l'âge
+   -- Dans oneat, après RememberFood : SyncMemory()
 
    -- Client (dans AddClassPostConstruct) :
    local mem_net = GLOBAL.net_string(self.owner.GUID, "warly_mem_queue", "warlymemqueueupdate")
-   -- Lire : mem_net:value() → "meatballs,wetgoop,..."
    -- Écouter : ListenForEvent("warlymemqueueupdate", fn, self.owner)
+   -- Après découpage de mem_net:value() dans queue :
+   local N = GLOBAL.tonumber(table.remove(queue, 1) or "") or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
    ```
+   Le `or ""` est nécessaire : sur une table vide, `table.remove` ne renvoie aucune valeur, et `tonumber()` sans argument plante.
+
+### Taille de la mémoire : l'âge du joueur
+
+`GetMemorySize` utilise `components.age:GetAgeInDays()`, et non plus `TheWorld.state.cycles`. Un joueur qui rejoint un vieux monde commence donc à 2 slots. Seuils inchangés : 35 et 70 jours.
+
+- L'âge commence à 0, il est sauvegardé, et n'avance ni hors connexion ni en fantôme.
+- Il est conservé lors d'un changement de personnage au portail (`SaveForReroll`) : c'est l'âge du **joueur** dans ce monde, pas celui de Warly.
+
+Tester 4 slots (REMOTE), puis attendre jusqu'à 10 s :
+
+```lua
+ThePlayer.components.age.saved_age = 70 * TUNING.TOTAL_DAY_TIME
+```
 
 ### `GetModConfigData` dans les callbacks différés
 
@@ -279,22 +299,22 @@ self.inst:ListenForEvent("warlymemqueueupdate", fn, self.owner)  -- écouter les
 **Pattern correct** : lire la valeur au niveau du callback parent et capturer dans une variable locale :
 ```lua
 AddClassPostConstruct("widgets/statusdisplays", function(self)
-    local y_offset = GetModConfigData("hud_y_offset", true) or 116  -- ← ici (true = réglage du joueur)
+    local y_offset = GetModConfigData("hud_offset_y", true) or 0  -- ← ici (true = réglage du joueur)
 
     self.inst:DoStaticTaskInTime(0, function()
         -- y_offset est accessible ici via closure
-        self.warly_memory:SetPosition(x, heart_pos.y - y_offset, 0)
+        self.warly_memory:SetPosition(x, y + y_offset, 0)
     end)
 end)
 ```
 
 ### Options serveur et options client
 
-Par défaut, une option est choisie par l'hôte et vaut pour tous les joueurs. `show_hud` et `hud_y_offset` ne changent que l'affichage : chaque joueur les règle pour lui-même.
+Par défaut, une option est choisie par l'hôte et vaut pour tous les joueurs. `show_hud`, `hud_offset_x` et `hud_offset_y` ne changent que l'affichage : chaque joueur les règle pour lui-même.
 
-- **`modinfo.lua`** : `client = true` dans l'option la retire de l'écran de configuration du serveur. Le joueur la règle depuis le menu Mods de l'écran principal. Cet écran montre aussi les options serveur, mais elles n'y ont pas d'effet sur le serveur rejoint.
+- **`modinfo.lua`** : `client = true` dans l'option la retire de l'écran de configuration du serveur. Le joueur la règle depuis le menu principal : **Mods** → Server Mods → Warly Overhaul → Configure Mod (pas dans Host Game). Cet écran montre aussi les options serveur, mais elles n'y ont pas d'effet sur le serveur rejoint.
 - **`modmain.lua`** : `GetModConfigData("nom", true)` lit le réglage du joueur. Sans `true`, on lit celui du serveur.
-- `memory_size` est aussi lue par le HUD, mais reste une option serveur : c'est une règle du jeu.
+- `memory_size` reste une option serveur : c'est une règle du jeu. Le HUD reçoit le nombre de slots du serveur.
 
 Reste à tester avec plusieurs joueurs. Le mod doit être installé chez tous les joueurs, même sans Warly (`all_clients_require_mod = true`).
 
@@ -318,20 +338,21 @@ slot:AddChild(icon)  -- icône au milieu
 slot:AddChild(frame) -- contour doré devant
 ```
 
-### Positionnement HUD avec Combined Status
+### Position du HUD de la mémoire
 
-Combined Status repositionne les badges (`self.heart`, `self.brain`, `self.stomach`) dans le repère local de `statusdisplays`. Les positions de TECHNICAL.md ("brain inchangé") sont incorrectes — Combined Status déplace le brain badge dans sa ligne horizontale.
+`PlaceMemory(N)` dans `modmain.lua` choisit entre trois positions. Le but est de ne jamais passer derrière les cases du sac détaché, à droite de l'écran.
 
-**Conséquence** : ancrer le widget sur `brain_pos.y` donne un résultat instable selon la configuration Combined Status.
+| Cas | Position de la colonne |
+|---|---|
+| Sac intégré à l'inventaire, ou manette | sous la jauge de santé : `heart.x + 10`, `heart.y - 116` |
+| Sac détaché, jauges vanilla | à gauche de la faim, au-dessus de la jauge de bateau ; elle grandit vers le haut |
+| Sac détaché, Combined Status | à gauche de la faim, alignée en haut (`hunger.y + 7`) ; elle grandit vers le bas |
 
-**Pattern robuste** : ancrer sur `heart_pos` uniquement, avec un offset fixe :
-```lua
-self.inst:DoStaticTaskInTime(0, function()
-    local heart_pos = self.heart:GetPosition()
-    self.warly_memory:SetPosition(heart_pos.x + 10, heart_pos.y - y_offset, 0)
-end)
-```
-Le badge santé est repositionné de façon cohérente par Combined Status (il suit toujours le bord droit des badges), ce qui donne un résultat visuellement stable dans les deux configurations.
+- **Le réglage compte, pas le port du sac** : `TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()`. La colonne ne bouge donc pas quand on équipe un sac.
+- **Reconnaître Combined Status** : il aligne la jauge de bateau sous la faim. En vanilla, elle est plus à gauche (`boat.x < hunger.x`).
+- **La lune** : la nuit, l'horloge vanilla l'affiche à l'endroit du 4e slot. Avec 4 slots et les jauges vanilla, celui du haut se décale de 36 unités à gauche. Pas dans les grottes : `isnight` y est toujours vrai, mais il n'y a pas de lune.
+- **Mises à jour** : `continuefrompause` (réglage du sac modifié dans le menu pause), `WatchWorldState("isnight")` et chaque message du serveur.
+- **Décalage du joueur** : `hud_offset_x` et `hud_offset_y`, de -50 à +50 (positif = droite / haut), ajoutés à la position calculée.
 
 ### Méthode de debug : widget invisible
 
@@ -351,11 +372,10 @@ Si le texte apparaît → la base fonctionne, on peut ajouter UIAnim, Image, dat
 | Badge | Vanilla (x, y) | Combined Status (x, y) |
 |-------|---------------|------------------------|
 | `self.stomach` (faim) | (-40, 20) | (-62, 35) |
-| `self.brain` (sanité) | (0, -40) | inchangé |
+| `self.brain` (sanité) | (0, -40) | (0, 35) |
 | `self.heart` (santé) | (40, 20) | (62, 35) |
-| `self.moisturemeter` | (0, -115) | inchangé |
-
-Pour positionner sous le badge santé sans déborder à droite : `(pos.x, pos.y - 50)` est un bon point de départ.
+| `self.moisturemeter` | (0, -115) | (0, -52) |
+| `self.boatmeter` | (-80, -40) | (-62, -52) |
 
 ---
 
@@ -701,6 +721,24 @@ end
 
 **Piège dans la branche `_lightdead`** (mort du porteur) : elle doit pousser `frame` vers le point où la lumière est **totalement éteinte** (`decay_start + decay_frames`), pas vers `decay_start` (juste le début du fondu) — sinon la lumière ne s'éteint pas assez vite à la mort du joueur.
 
+### Rechargement de la partie : la durée n'est pas sauvegardée (corrigé en session 18)
+
+`Spell:OnSave` sauvegarde le temps écoulé (`lifetime`), mais pas `duration`. Après un rechargement ou un passage dans les grottes, la mousse de Warly repassait donc de 720 à 960 s (valeur vanilla), et `_warly_decayframe`, non sauvegardée, revenait à 0 : le fondu commençait trop tôt.
+
+**Correctif**, dans `AddPrefabPostInit("wormlight_light_greater")` :
+
+- `OnSave` / `OnLoad` : sauvegardent notre durée (`data.warly_duration`) et la rétablissent.
+- `SetGlowDuration(light, duration)` : fixe ensemble la durée du sort et le début du fondu. Utilisée au repas et au chargement.
+- `spell.resumefn` : reprend au temps réellement écoulé. La version vanilla le convertit selon sa propre durée.
+
+Vérifier la durée après rechargement (REMOTE, attendu 720 avec le bonus par défaut) :
+
+```lua
+c_announce(tostring(ThePlayer.wormlight.components.spell.duration))
+```
+
+**Leçon** : toute valeur modifiée à l'exécution doit être testée après un rechargement **et** un passage dans les grottes.
+
 ### Nouveaux globals nécessitant `GLOBAL.` (complète la table de la Phase 4)
 
 | Global | Accès |
@@ -1040,6 +1078,8 @@ Moyenne à expérience maximale : 1.5 plat par cuisson. Le tirage précède l'aj
 - **Dragées (`jellybean`)** : la recette en donne déjà 3, multipliés par les portions. Le chiffre affiché compte les objets (jusqu'à 15).
 - **`NO_DUPLICATION`** : `wetgoop` (plat raté) et `batnosehat` (non empilable, la récolte planterait). Y ajouter tout futur plat non empilable.
 - **Marmite brûlée** : un seul plat tombe, comme en vanilla.
+- **Plat pourri dans la marmite** : un seul pourri, quel que soit le nombre de portions. Accepté.
+- **Durée avant pourrissement dans la marmite** : elle vient du `perishtime` de la **recette** ; une fois récolté, le plat utilise celui du prefab. Les deux doivent être identiques.
 - **OFF** : comportement vanilla, toujours 1 portion, sans chiffre (même pour les dragées) ni halo. Une marmite lancée avant le passage à OFF ne donne plus qu'une portion. L'expérience continue d'être comptée et revient si l'option est réactivée.
 
 ### Le chiffre et le halo
@@ -1079,16 +1119,18 @@ local e = ThePlayer.components.warly_cookingexperience; local n = {0,0,0,0,0}; f
 | 50 % (25 cuissons par défaut) | ~8500 / 800 / 450 / 200 / 50 |
 | 100 % | ~7000 / 1600 / 900 / 400 / 100 |
 
-Terminer aussitôt la cuisson de la marmite la plus proche :
+Ne pas utiliser `c_findnext("cookpot")` : elle passe à une autre marmite du monde à chaque appel, pas à la plus proche. `FindClosestEntity` cherche autour du joueur (ici 10 unités), avec un filtre.
+
+Terminer aussitôt la cuisson en cours la plus proche :
 
 ```lua
-local s = c_findnext("cookpot").components.stewer; s:LongUpdate(s:GetTimeToCook())
+local p = FindClosestEntity(ThePlayer, 10, true, {"stewer"}, nil, nil, function(e) return e.components.stewer:IsCooking() end); local s = p.components.stewer; s:LongUpdate(s:GetTimeToCook())
 ```
 
 Afficher un niveau de halo sur une marmite dont le plat est prêt (ne change que l'affichage, pas la récolte) :
 
 ```lua
-local p = c_findnext("cookpot"); p._warly_count:set(5); p._warly_portions:set(5)
+local p = FindClosestEntity(ThePlayer, 10, true, {"stewer"}, nil, nil, function(e) return e.components.stewer:IsDone() end); p._warly_count:set(5); p._warly_portions:set(5)
 ```
 
 Neige immédiate, puis nuit :

@@ -39,6 +39,20 @@ local MULTIPLIER_OPTIONS = {
     {description = "1.00", data = 1.00},
 }
 
+local OFFSET_OPTIONS = {
+    {description = "-50", data = -50},
+    {description = "-40", data = -40},
+    {description = "-30", data = -30},
+    {description = "-20", data = -20},
+    {description = "-10", data = -10},
+    {description = "0 (default)", data = 0},
+    {description = "+10", data = 10},
+    {description = "+20", data = 20},
+    {description = "+30", data = 30},
+    {description = "+40", data = 40},
+    {description = "+50", data = 50},
+}
+
 configuration_options = {
     {
         name    = "memory_size",
@@ -86,18 +100,20 @@ configuration_options = {
     default = true,
     },
     {
-    name    = "hud_y_offset",
-    label   = "Food memory HUD position",
+    name    = "hud_offset_x",
+    label   = "Food memory HUD: horizontal",
+    hover   = "Negative: left, positive: right",
     client  = true,
-    options = {
-        {description = "Very high (80)",    data = 80},
-        {description = "High (100)",        data = 100},
-        {description = "Default (116)",     data = 116},
-        {description = "Low (140)",         data = 140},
-        {description = "Very low (160)",    data = 160},
-        {description = "Lowest (200)",      data = 200},
+    options = OFFSET_OPTIONS,
+    default = 0,
     },
-    default = 116,
+    {
+    name    = "hud_offset_y",
+    label   = "Food memory HUD: vertical",
+    hover   = "Negative: down, positive: up",
+    client  = true,
+    options = OFFSET_OPTIONS,
+    default = 0,
     },
     {
     name    = "buff_duration",

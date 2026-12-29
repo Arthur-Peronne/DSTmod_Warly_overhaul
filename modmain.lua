@@ -40,6 +40,12 @@ RegisterInventoryItemAtlas("images/inventoryimages/roastedvegetables.xml", "roas
 
 local _require = GLOBAL.require
 
+-- === Base stats ===
+-- Read by warly.lua when the character spawns, and by the character selection screen
+TUNING.WARLY_HUNGER = 200
+TUNING.WARLY_SANITY = 150
+TUNING.WARLY_HUNGER_RATE_MODIFIER = 1
+
 -- === Starting items ===
 -- warly.lua reads this list when its file is loaded, which happens after modmain.lua.
 -- The character selection screen reads it too.
@@ -71,15 +77,6 @@ AddPrefabPostInit("warly", function(inst)
     inst:RemoveTag("expertchef")
     inst:RemoveTag("professionalchef")
 
-    if inst.components.hunger then
-        inst.components.hunger:SetMax(200)
-        inst.components.hunger:SetRate(TUNING.WILSON_HUNGER_RATE)
-    end
-
-    if inst.components.sanity then
-        inst.components.sanity:SetMax(150)
-    end
-
     -- === PHASE 2 : FIFO food memory===
     if inst.components.eater then
 
@@ -97,13 +94,24 @@ AddPrefabPostInit("warly", function(inst)
         -- Network variable (server only — guarded by eater component)
         inst._warly_mem_str = GLOBAL.net_string(inst.GUID, "warly_mem_queue", "warlymemqueueupdate")
 
-        -- Send the initial queue state (needed for loaded saves where OnLoad populated the queue)
-        inst:DoStaticTaskInTime(0, function()
-            if inst.components.warly_foodmemory then
-                inst._warly_mem_str:set(table.concat(inst.components.warly_foodmemory.queue, ","))
+        -- -- Send the initial queue state (needed for loaded saves where OnLoad populated the queue)
+        -- inst:DoStaticTaskInTime(0, function()
+        --     if inst.components.warly_foodmemory then
+        --         inst._warly_mem_str:set(table.concat(inst.components.warly_foodmemory.queue, ","))
+        --     end
+        -- end)
+        -- Send the memory size, then the dishes, to the HUD: "3,meatballs,moqueca"
+        local function SyncMemory()
+            local memory = inst.components.warly_foodmemory
+            if memory == nil then return end
+            local parts = { memory:GetMemorySize() }
+            for _, dish in ipairs(memory.queue) do
+                table.insert(parts, dish)
             end
-        end)
-
+            inst._warly_mem_str:set(table.concat(parts, ","))
+        end
+        inst:DoStaticTaskInTime(0, SyncMemory) -- initial state, once the save is loaded
+        inst:DoPeriodicTask(10, SyncMemory)    -- the size grows with Warly's age
 
         -- Dish multiplier
 --        inst.components.eater.custom_stats_mod_fn = function(i, hp, hunger, sanity, food, feeder)
@@ -149,8 +157,8 @@ AddPrefabPostInit("warly", function(inst)
             if data.food ~= nil and not data.food:HasTag("potion") then
                 local occ = i.components.warly_foodmemory:GetOccurrences(data.food.prefab)
                 i.components.warly_foodmemory:RememberFood(data.food.prefab)
-                inst._warly_mem_str:set(table.concat(i.components.warly_foodmemory.queue, ","))
-
+                -- inst._warly_mem_str:set(table.concat(i.components.warly_foodmemory.queue, ","))
+                SyncMemory()
                 if occ > 0 and i.components.talker ~= nil then
                     local speech_keys = { "SAME_OLD_1", "SAME_OLD_2", "SAME_OLD_4", "SAME_OLD_5" }
                     i.components.talker:Say(GLOBAL.GetString(i, "ANNOUNCE_EAT", speech_keys[occ]))
@@ -260,10 +268,10 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
 
     if not GetModConfigData("show_hud", true) then return end
 
-    local y_offset = GetModConfigData("hud_y_offset", true) or 116
+    local x_offset = GetModConfigData("hud_offset_x", true) or 0
+    local y_offset = GetModConfigData("hud_offset_y", true) or 0
 
-    local y_offset = GetModConfigData("hud_y_offset") or 116  -- ← ici, pas dans le DoStaticTaskInTime
-    local mem_size_opt = GetModConfigData("memory_size")
+    -- local mem_size_opt = GetModConfigData("memory_size")
 
     local Widget = _require("widgets/widget")
     local Image  = _require("widgets/image")
@@ -277,6 +285,33 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
     local ICON_SCALE = 0.35
     local STEP       = 40
 
+    -- N: number of slots
+    local function PlaceMemory(N)
+        local x, y
+        local beside_clock = false -- true when the column stands next to the clock
+        if GLOBAL.TheInput:ControllerAttached() or GLOBAL.Profile:GetIntegratedBackpack() then
+        -- Backpack in the inventory bar: the right side is free
+            local heart = self.heart:GetPosition()
+            x = heart.x + 10
+            y = heart.y - 116
+        else
+            -- Detached backpack: left of the hunger gauge
+            local hunger = self.stomach:GetPosition()
+            local boat = self.boatmeter:GetPosition()
+            x = hunger.x - 55
+            if boat.x < hunger.x then
+                -- Vanilla gauges: stay above the boat gauge, grow upwards
+                y = hunger.y - 6 + (N - 1) * STEP
+                beside_clock = true
+            else
+                -- Combined Status: first slot aligned with the top of the hunger gauge
+                y = hunger.y + 10
+            end
+        end
+        self.warly_memory:SetPosition(x + x_offset, y + y_offset, 0)
+        return beside_clock
+    end
+
     local function RefreshIcons()
 
         self.warly_memory:KillAllChildren()
@@ -289,20 +324,31 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
             end
         end
 
-        local N = GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
-        if mem_size_opt ~= nil and mem_size_opt ~= "default" then
-            N = mem_size_opt
-        elseif GLOBAL.TheWorld and GLOBAL.TheWorld.state then
-            local cycles = GLOBAL.TheWorld.state.cycles
-            local t = GLOBAL.WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
-            local s = GLOBAL.WARLY_CONFIG.MEMORY_SIZES
-            if cycles >= t[2] then N = s[3]
-            elseif cycles >= t[1] then N = s[2] end
-        end
+        -- local N = GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
+        -- if mem_size_opt ~= nil and mem_size_opt ~= "default" then
+        --     N = mem_size_opt
+        -- elseif GLOBAL.TheWorld and GLOBAL.TheWorld.state then
+        --     local cycles = GLOBAL.TheWorld.state.cycles
+        --     local t = GLOBAL.WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
+        --     local s = GLOBAL.WARLY_CONFIG.MEMORY_SIZES
+        --     if cycles >= t[2] then N = s[3]
+        --     elseif cycles >= t[1] then N = s[2] end
+        -- end
+        -- The first element is the memory size, sent by the server
+        -- local N = GLOBAL.tonumber(table.remove(queue, 1)) or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
+        local N = GLOBAL.tonumber(table.remove(queue, 1) or "") or GLOBAL.WARLY_CONFIG.MEMORY_SIZES[1]
+
+        local beside_clock = PlaceMemory(N)
+
+        -- At night the moon covers the 4th slot: move this slot to the left of the moon
+        local world = GLOBAL.TheWorld
+        local avoid_moon = beside_clock and N >= 4
+            and world.state.isnight and not world:HasTag("cave")
 
         for i = 1, N do
             local slot = self.warly_memory:AddChild(Widget("slot_" .. i))
-            slot:SetPosition(0, -(i - 1) * STEP, 0)
+            local slot_x = (i == 1 and avoid_moon) and -30 or 0
+            slot:SetPosition(slot_x, -(i - 1) * STEP, 0)
 
             -- Fond sombre (derrière tout)
             local bg = slot:AddChild(UIAnim())
@@ -339,12 +385,16 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
         end
     end
 
-    self.inst:DoStaticTaskInTime(0, function()
-        local heart_pos = self.heart:GetPosition()
-        local brain_pos = self.brain:GetPosition()
-        -- Position sous le badge sanité mentale, aligné sur la colonne du cœur
-        self.warly_memory:SetPosition(heart_pos.x + 10, heart_pos.y - y_offset, 0)
-        RefreshIcons()
+    self.inst:DoStaticTaskInTime(0, RefreshIcons)
+
+    -- The backpack setting or the controller may have changed
+    self.inst:ListenForEvent("continuefrompause", function()
+        if self.warly_memory ~= nil then RefreshIcons() end
+    end, GLOBAL.TheWorld)
+
+    -- Nightfall and morning: the moon appears or disappears
+    self.inst:WatchWorldState("isnight", function()
+        if self.warly_memory ~= nil then RefreshIcons() end
     end)
 
     self.inst:ListenForEvent("warlymemqueueupdate", function()
@@ -353,11 +403,11 @@ AddClassPostConstruct("widgets/statusdisplays", function(self)
         end)
     end, self.owner)
 
-    self.inst:ListenForEvent("cycleschanged", function()
-        self.inst:DoStaticTaskInTime(0, function()
-            if self.warly_memory ~= nil then RefreshIcons() end
-        end)
-    end, GLOBAL.TheWorld)
+    -- self.inst:ListenForEvent("cycleschanged", function()
+    --     self.inst:DoStaticTaskInTime(0, function()
+    --         if self.warly_memory ~= nil then RefreshIcons() end
+    --     end)
+    -- end, GLOBAL.TheWorld)
 
     local _SetGhostMode = self.SetGhostMode
     self.SetGhostMode = function(this, ghostmode)
@@ -447,88 +497,6 @@ AddComponentPostInit("stewer", function(self)
     end
 end)
 
--- -- === Number of portions displayed on the pot ===
-
--- -- up: height in the world, right: offset on screen
--- local POT_LABEL_OFFSETS = {
---     cookpot         = { up = 2.3, right = 32 },
---     archive_cookpot = { up = 2.3, right = 32 },
---     portablecookpot = { up = 1.8, right = 26 },
--- }
-
--- local function CreatePotLabel(inst, offset)
---     -- Local entity: each game client creates its own, nothing goes through the network
---     local label = GLOBAL.CreateEntity("warly_pot_label")
---     label.entity:AddTransform()
---     label.entity:AddLabel()
---     label:AddTag("CLASSIFIED")
---     label:AddTag("NOCLICK")
---     label.persists = false
-
---     label.Label:SetFont(GLOBAL.NUMBERFONT)
---     label.Label:SetFontSize(25)
---     label.Label:SetColour(1, 1, 1)
---     label.Label:SetWorldOffset(0, offset.up, 0)
---     label.Label:SetUIOffset(offset.right, 0, 0)
---     label.Label:Enable(false)
-
---     label.entity:SetParent(inst.entity)
---     return label
--- end
-
--- local function RefreshPotLabel(inst)
---     if inst._warly_label == nil then return end -- dedicated server: no screen
---     local count = inst._warly_count:value()
---     inst._warly_label.Label:SetText(tostring(count))
---     inst._warly_label.Label:Enable(count > 1)
--- end
-
--- for pot, offset in pairs(POT_LABEL_OFFSETS) do
---     AddPrefabPostInit(pot, function(inst)
---         -- Server and client: the network variable must exist on both sides
---         inst._warly_count = GLOBAL.net_smallbyte(inst.GUID, "warly_pot.count", "warlypotcountdirty")
-
---         if not GLOBAL.TheNet:IsDedicated() then
---             inst._warly_label = CreatePotLabel(inst, offset)
---             inst:ListenForEvent("warlypotcountdirty", RefreshPotLabel)
---             inst:DoTaskInTime(0, RefreshPotLabel)
---         end
-
---         -- Server only from here
---         local stewer = inst.components.stewer
---         if stewer == nil then return end
-
---         local function SetCount(count)
---             inst._warly_count:set(count)
---             RefreshPotLabel(inst)
---         end
-
---         local function HideCount()
---             SetCount(0)
---         end
-
---         local function ShowCount()
---             if not GLOBAL.WARLY_CONFIG.DUPLICATION_MAX_COOKS then return HideCount() end -- option OFF
---             local recipe = stewer:GetRecipeForProduct()
---             local count = recipe ~= nil and (recipe.stacksize or 1) * GetPortions(stewer) or 0
---             SetCount(math.min(count, 63)) -- net_smallbyte limit
---         end
-
---         -- Run "extra" after an existing stewer function
---         local function RunAfter(name, extra)
---             local original = stewer[name]
---             stewer[name] = function(...)
---                 if original ~= nil then original(...) end
---                 extra()
---             end
---         end
-
---         RunAfter("ondonecooking",  ShowCount) -- cooking finished
---         RunAfter("oncontinuedone", ShowCount) -- save loaded with a dish ready
---         RunAfter("onspoil",        ShowCount) -- rotten: back to a single item
---         RunAfter("onharvest",      HideCount)
---         RunAfter("StopCooking",    HideCount) -- burnt pot
---     end)
 -- === Number of portions displayed on the pot: number + golden halo ===
 
 -- up: height in the world, right: offset on screen, halo: animation name (without the number)
@@ -968,24 +936,42 @@ local glowberrymousse = {
 cooking.recipes["cookpot"]["glowberrymousse"] = glowberrymousse
 cooking.recipes["portablecookpot"]["glowberrymousse"] = glowberrymousse
 
+-- Set the glow duration, and tell the clients when the fade-out starts
+local function SetGlowDuration(light, duration)
+    light.components.spell.duration = duration
+    local fx = light.fx
+    if fx ~= nil and fx._warly_decayframe ~= nil then
+        local decay_start_seconds = math.max(0, duration - WORMLIGHT_DECAY_SECONDS)
+        fx._warly_decayframe:set(math.floor(decay_start_seconds / GLOBAL.FRAMES + .5))
+    end
+end
+
 AddPrefabPostInit("glowberrymousse", function(inst)
     if not inst.components.edible then return end
-    inst.components.edible.hungervalue = TUNING.CALORIES_MED
-
     local orig_oneaten = inst.components.edible.oneaten
     inst.components.edible.oneaten = function(item, eater)
         if orig_oneaten then orig_oneaten(item, eater) end
         if eater.wormlight ~= nil and eater.wormlight.components.spell ~= nil then
---            local duration = TUNING.TOTAL_DAY_TIME
-            local duration = GLOBAL.WARLY_CONFIG.GetEffectDuration(eater)
-            eater.wormlight.components.spell.duration = duration
-
-            local fx = eater.wormlight.fx
-            if fx ~= nil and fx._warly_decayframe ~= nil then
-                local decay_start_seconds = math.max(0, duration - WORMLIGHT_DECAY_SECONDS)
-                fx._warly_decayframe:set(math.floor(decay_start_seconds / GLOBAL.FRAMES + .5))
-            end
+            SetGlowDuration(eater.wormlight, GLOBAL.WARLY_CONFIG.GetEffectDuration(eater))
         end
+    end
+end)
+
+-- Vanilla only saves the elapsed time: save our duration too
+AddPrefabPostInit("wormlight_light_greater", function(inst)
+    if inst.components.spell == nil then return end
+    inst.OnSave = function(light, data)
+        data.warly_duration = light.components.spell.duration
+    end
+    inst.OnLoad = function(light, data)
+        if data ~= nil and data.warly_duration ~= nil then
+            SetGlowDuration(light, data.warly_duration)
+        end
+    end
+    -- Resume at the real elapsed time (vanilla scales it to its own duration)
+    inst.components.spell.resumefn = function(light)
+        local frames = light.components.spell.lifetime / GLOBAL.FRAMES
+        light.fx:setprogress(frames / light.fx._lightmaxframe)
     end
 end)
 
@@ -1065,7 +1051,7 @@ local sweetsmoothie = {
     health = 5,
     hunger = 15,
     sanity = TUNING.SANITY_SMALL,
-    perishtime = TUNING.PERISH_FASTISH,
+    perishtime = TUNING.PERISH_SLOW,
     cooktime = 0.5,
     weight = 1,
     tags = {"masterfood"},
@@ -1231,6 +1217,8 @@ end
 -- STRINGS is not part of the mod sandbox, it must be read from GLOBAL
 local STRINGS = GLOBAL.STRINGS
 
+STRINGS.CHARACTER_DESCRIPTIONS.warly = "*Has his own line of custom portable cookware \n*Only eats gourmet food \n*Quickly tires of eating the same dish"
+
 local function AddDishStrings(prefab, name, generic_desc, warly_desc)
     local key = string.upper(prefab)
     STRINGS.NAMES[key] = name
@@ -1270,3 +1258,14 @@ AddDishStrings("saltedcaramelcrepes", "Salted Caramel Crepes",
 AddDishStrings("scaryparmentier", "Scary Parmentier",
     "Something in there used to flap.",
     "Do not ask what is under the crust, my friend.")
+
+-- Inspecting a dish still in memory: add the vanilla "same old thing" line
+local original_special_cases = GLOBAL.GetDescription_AddSpecialCases
+GLOBAL.GetDescription_AddSpecialCases = function(ret, charactertable, inst, item, modifier)
+    ret = original_special_cases(ret, charactertable, inst, item, modifier)
+    local memory = type(inst) == "table" and inst.components.warly_foodmemory or nil
+    if memory ~= nil and memory:GetOccurrences(item.prefab) > 0 then
+        ret = (ret or "") .. STRINGS.CHARACTERS.WARLY.ANNOUNCE_FOODMEMORY
+    end
+    return ret
+end

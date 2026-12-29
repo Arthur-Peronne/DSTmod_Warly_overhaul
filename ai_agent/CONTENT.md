@@ -18,9 +18,9 @@ Warly ne peut manger que des plats de crock pot (vanilla + ses plats exclusifs).
 ### 2. Mémoire alimentaire — REWORK COMPLET
 Remplacement du système vanilla (fenêtre temporelle) par une queue FIFO des N derniers repas.
 
-**Taille de la queue selon la progression :**
+**Taille de la queue selon la progression (âge du joueur sur le serveur) :**
 
-| Jours     | Saisons          | N |
+| Jours     | Saisons si joueur arrive jour 1 | N |
 |-----------|------------------|---|
 | 1 – 35    | Automne + Hiver  | 2 |
 | 36 – 70   | Printemps + Été  | 3 |
@@ -174,8 +174,9 @@ Options: 0.00, 0.05, 0.10, 0.15, ......, 0.95, 1.00 pour chacune des 4 valeurs
 
 ### Position verticale du HUD mémoire (`hud_y_offset`) : CLIENT x2
 ON/OFF
-Et décalage vertical de la colonne de slots par rapport au badge santé. Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
-Options : 80 / 100 / 116 (défaut) / 140 / 160 / 200.
+Et décalage vertical et/ou horizontal de la colonne de slots. 
+Utile quand d'autres mods (Combined Status avec beaucoup d'options) ajoutent des éléments qui entrent en conflit avec la position par défaut.
+Options : -50 / -40 / ... / 0 (défaut) / ... / +40 / +50.
 
 ### Durée des effets pour Warly (toggle ON/OFF)
 Modifie le bonus de durée x1.5 sur les buffs des plats exclusifs pour Warly.
@@ -201,6 +202,7 @@ Options: 10, 20, default, 100, OFF
 |------------------|------------------|-------------------------|
 | Hunger           | 250              | 200                     |
 | Hunger rate      | +20%             | Supprimé                |
+| Sanity           | 200              | 150                     |
 | Mémoire          | Timer 2 jours    | FIFO N repas            |
 | Refus manger     | Non (min 30%)    | Oui, à 4 occurrences    |
 | Multiplicateurs  | {.9,.8,.65,.5,.3}| {1, .75, .50, .25, 0}   |

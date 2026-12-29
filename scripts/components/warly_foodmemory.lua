@@ -5,20 +5,38 @@ local WFoodMemory = Class(function(self, inst)
     self.queue = {}
 end)
 
+-- function WFoodMemory:GetMemorySize()
+--     local opt = WARLY_MEMORY_SIZE_OPTION
+--     if opt ~= nil and opt ~= "default" then
+--         return opt
+--     end
+--     if TheWorld == nil or TheWorld.state == nil then
+--         return WARLY_CONFIG.MEMORY_SIZES[1]
+--     end
+--     local cycles = TheWorld.state.cycles
+--     local t = WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
+--     local s = WARLY_CONFIG.MEMORY_SIZES
+--     if cycles < t[1] then
+--         return s[1]
+--     elseif cycles < t[2] then
+--         return s[2]
+--     else
+--         return s[3]
+--     end
+-- end
 function WFoodMemory:GetMemorySize()
     local opt = WARLY_MEMORY_SIZE_OPTION
     if opt ~= nil and opt ~= "default" then
         return opt
     end
-    if TheWorld == nil or TheWorld.state == nil then
-        return WARLY_CONFIG.MEMORY_SIZES[1]
-    end
-    local cycles = TheWorld.state.cycles
+    -- Age of this Warly, not of the world
+    local age = self.inst.components.age
+    local days = age ~= nil and age:GetAgeInDays() or 0
     local t = WARLY_CONFIG.MEMORY_DAY_THRESHOLDS
     local s = WARLY_CONFIG.MEMORY_SIZES
-    if cycles < t[1] then
+    if days < t[1] then
         return s[1]
-    elseif cycles < t[2] then
+    elseif days < t[2] then
         return s[2]
     else
         return s[3]

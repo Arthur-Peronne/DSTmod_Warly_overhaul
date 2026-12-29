@@ -629,3 +629,48 @@ Détails techniques : sections « Duplication de plats » et « Options serveur 
 
 - Phrases de Warly sur la Portable Crock Pot et le Chef Pouch : vérifier d'abord ce que vanilla fournit.
 - Tests à plusieurs, si possible sur un serveur dédié : options client du HUD, chiffre et halo sur la marmite, restrictions de Warly.
+
+---
+
+## Session 18 — 2026-12-28 → 2026-12-29
+
+### Ce qui a été fait
+
+Étape 19 terminée : **la phase 7 (tests finaux) est finie**. Tout a été testé en jeu par l'utilisateur, en solo.
+
+- **Phrases de Warly** : vanilla en a déjà pour la marmite portable, le Chef Pouch et la marmite des archives. Rien à écrire.
+- **Mémoire de 2, 3 ou 4 repas** : dépend maintenant de l'âge du joueur, plus du monde.
+- **HUD de la mémoire** : ne passe plus derrière les cases du sac. Trois positions selon les réglages, et le slot du haut évite la lune la nuit. `hud_y_offset` est remplacée par `hud_offset_x` et `hud_offset_y`.
+- **Glowberry mousse** : sa durée passait de 720 à 960 s après un rechargement. Corrigé.
+- **Sweet smoothie** : durée de pourrissement ajoutée à la recette, pour la marmite.
+- **Écran de sélection** : bonnes valeurs de faim et de santé mentale, nouvelle description.
+- **Inspection d'un plat** : Warly signale s'il est dans sa mémoire.
+
+Vérifiés sans autre changement : buffs et expérience après rechargement et dans les grottes, inventaire plein, +15 faim et péremption, `universal_dishes`, même plat à effet mangé deux fois.
+
+Détails techniques dans TECHNICAL.md : « Taille de la mémoire », « Position du HUD de la mémoire », « Rechargement de la partie ».
+
+### Décisions de design
+
+- **4 slots conservés** en fin de progression.
+- **Mourir fait perdre les effets des plats** : accepté, c'est une juste punition.
+- **Plat multiple pourri dans la marmite = 1 seul pourri** : accepté.
+- **Cookbook** : on ne fait rien, sujet clos.
+
+### Leçons de debugging
+
+- `c_findnext` ne donne pas l'objet le plus proche : utiliser `FindClosestEntity`.
+- Vérifier que la console est en REMOTE avant de conclure qu'une commande ne marche pas.
+- Tester l'interface de jour **et** de nuit, avec et sans Combined Status.
+
+### Façon de travailler (utile au prochain agent)
+
+Pour un choix de design, donner d'abord des observations et des idées. Ne fournir le code qu'une fois le concept validé par l'utilisateur.
+
+### Prochaine étape
+
+**Phase 8, étape 20 — images du mod**, puis étape 21, documentation.
+
+- Expliquer dans la description du mod où trouver les options du HUD : menu principal → Mods, pas dans Host Game.
+- Les tests à plusieurs restent à faire (étape 23) : options client du HUD, chiffre et halo sur la marmite, restrictions de Warly.
+- Ménage possible : anciens blocs commentés dans `modmain.lua` et `warly_foodmemory.lua`.

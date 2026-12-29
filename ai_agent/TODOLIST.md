@@ -139,7 +139,7 @@
 
 ## Phase 6 — Duplication de plats
 
-- [ ] **17. Indicateur visuel**
+- [x] **17. Indicateur visuel**
   - [x] Tests avec 5 exemplaires de plat pour Warly (tous plats, toute expérience)
   - [x] Sur le crockpot: au-dessus à droite. Après cuisson. Aussi pour Jellybeans
   - [x] Réglage fin position différents types de crockpot
@@ -158,11 +158,14 @@
 
 ## Phase 7 — Tests finaux
 
-- [ ] **19. Tests divers**
+- [x] **19. Tests divers**
   - [x] ~~Phrases sur les plats vanilla~~ (SAME_OLD liés aux occurrences — fait en Phase 2)
   - [x] Phrases sur les nouveaux plats (fait en étape 11) 
-  - [ ] Phrases de Warly sur les objets (Portable Crock Pot, Chef Pouch) ou les situations manquantes ?
+  - [x] Refaire tests nourriture préférée Warly et peremption (orange/rouge)
+  - [x] Plats 2/3/4 dépend de l'âge de Warly, pas du monde
+  - [x] Interférences HUD avec sacs et lune...
   - [ ] Autre tests nécessaires pour le mod en général ?
+
 
 --- 
 
