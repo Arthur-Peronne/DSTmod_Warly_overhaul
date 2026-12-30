@@ -84,7 +84,7 @@ Cuisinables par Warly uniquement, sur n'importe quel crock pot.
 | Moqueca               | `moqueca`             | 1 fish value + 1 onion + 1 tomato              | Non-edible  | Meat  | +60 | +90  | +33    |
 | Salted caramel crepes | `saltedcaramelcrepes` | 1 dairy + 1 honey + 0.5 fruit value + 1 salt   | Non-edible  | Veggie| +50 | +50  | +50    |
 | Bone bouillon         | `bonesoup`            | 2 bone shards + 1 onion                        | Non-edible  | Meat  | +32 | +150 | +5     |
-| Scary parmentier      | `scaryparmentier`     | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Veggie| +5  | +90  | +5     |
+| Scary parmentier      | `scaryparmentier`     | 1 pumpkin + 1 batilisk wing + 1 egg            | Non-edible  | Meat| +5  | +90  | +5     |
 | Monster tartare       | `monstertartare`      | 2 toxic ingredients, including 1 monster meat  | Non-edible  | Meat  | -20 | +75  | -20    |
 
 ---

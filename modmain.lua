@@ -1088,7 +1088,7 @@ local scaryparmentier = {
             and not tags.inedible
     end),
     priority = 30,
-    foodtype = GLOBAL.FOODTYPE.VEGGIE,
+    foodtype = GLOBAL.FOODTYPE.MEAT,
     health = 5,
     hunger = 90,
     sanity = TUNING.SANITY_TINY,

@@ -173,15 +173,15 @@
 
 # Phase 8 - présentation du mod, visuels
 
-- [ ] **20. Images pour le mod**
-  - [ ] Icone du mod sur Steam 
-  - [ ] Icône du mod dans la modlist DST. 
+- [x] **20. Images pour le mod**
+  - [x] Icone du mod sur Steam 
+  - [x] Icône du mod dans la modlist DST. 
 
 - [ ] **21. Documentation**
-  - [ ] Document word sur toutes les modifs du mod (repas simplifié)
-  - [ ] Document word/excel sur les modifs de repas détaillées
+  - [ ] Document word sur toutes les modifs du mod (repas simplifié) -> cf content. Ajouté/retiré au fur et à mesure. Introduction, mémoire, epices -> plats et descriptions, plats multiples, QoL/divers. 
+  - [ ] Document word/excel sur les modifs de repas détaillées (voir descriptions plats code pour péremption etc.)
   - [ ] Texte rapide pour description du mod dans la modlist DST
-  - [ ] Texte complet pour description du mod dans le workshop DST
+  - [ ] Texte complet pour description du mod dans le workshop DST: ne pas oublier credits (design, images, code)
 
 # Phase 9 - Avant publication du mod
 
