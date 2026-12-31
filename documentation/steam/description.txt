@@ -1,0 +1,53 @@
+[h1]Introduction[/h1]
+This mod for Don't Starve Together offers you an "Alternative Warly", with hopefully a stronger incentive for day-to-day diet diversity, a more varied and balanced gameplay for both team play and solo play, while being more straightforward and accessible than the original character for new Warly players.
+
+[h1]Main changes[/h1]
+
+[h2]Food memory[/h2]
+Instead of having a food memory of 2 days, Warly now remembers the last 2 (days 1-35 in the world) / 3 (days 36-70) / 4 (days 71+) dishes he ate. Those dishes are visible live through a visual indicator.
+When Warly eats a dish, he only gets 100%, 75%, 50%, 25%, or 0% of the hunger/health/sanity values, depending on whether this dish appears in the last-eaten dishes list 0, 1, 2, 3, or 4 times.
+This means that Warly is not penalized anymore for eating low-hunger dishes, but has to actually maintain a more diversified diet as the game goes on.
+
+[h2]Spice removal and special dishes rework[/h2]
+The "portable grinding mill" and the "portable seasoning station" items have been removed, as well as the four Warly spices. The "garlic powder", "honey crystals", and "chili flakes" have been transformed into special dishes with the corresponding buffs, while the "seasoning salt" has been reworked into a walking speed buff special dish for a new total of 15 special dishes for Warly.
+Most of the special dishes have been adjusted or reworked; the updated recipe table is available in the [b]cooking_book[/b] image attached to this mod page.
+
+[h2]Warly powers[/h2]
+[list]
+[*]Every special dish is now Warly's favorite food (+15 hunger) and gives him longer buff duration (x1.5).
+[*]Warly can now get multiple copies (up to 5!) of a dish out of the crockpot when he gains experience on a dish: after having cooked a dish 50 times in the world, he gets on average 1.5 copies.
+[/list]
+
+[h2]Misc[/h2]
+[list]
+[*]The portable crockpot can now be used by every character, and Warly can cook his special dishes in any kind of crockpot.
+[*]The chef pouch now has 8 slots and a 50% spoilage rate, but is now wearable by Warly only.
+[*]Warly's base stats are now 200 hunger / 150 health / 150 sanity, and he no longer has the +20% hunger drain or the fast fire cooking ability.
+[/list]
+
+See full changes from original DST Warly in the [b]exhaustive_documentation[/b] images attached to this mod page.
+
+[h1]Options[/h1]
+[list]
+[*]Warly's last-eaten dish list length can be set from 2 to 4, and penalty multipliers for eating repetitive dishes are fully customizable from 0% to 100%.
+[*]The list visual indicator can be hidden or moved.
+[*]Warly's buff duration bonus on his special dishes can be adjusted.
+[*]Warly's special dishes can all be made edible for Wurt and Wigfrid.
+[*]Warly can start with a chef pouch.
+[*]The number of dishes required to gain full experience for dish duplication can be adjusted, or this new mechanic turned off.
+[/list]
+
+[h1]Compatibility[/h1]
+[list]
+[*]Don't Starve Together only.
+[*]Mod required by all players.
+[*]Compatible with "Combined Status". No incompatibility known so far.
+[/list]
+
+[h1]Credits[/h1]
+[b]Concept design:[/b] Arthur P.
+[b]Coding:[/b] Anthropic/Claude Code, Arthur P.
+[b]Visuals:[/b] Klei Entertainment, Anthropic/Claude Code
+[b]Documentation:[/b] Arthur P.
+
+Code, tools, and documentation available on [url=https://github.com/Arthur-Peronne/DSTmod_Warly_overhaul]GitHub[/url].

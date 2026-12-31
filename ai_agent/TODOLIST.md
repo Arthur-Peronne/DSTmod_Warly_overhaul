@@ -180,8 +180,8 @@
 - [ ] **21. Documentation**
   - [x] Document word sur toutes les modifs du mod (repas simplifié) -> cf content. Ajouté/retiré au fur et à mesure. Introduction, mémoire, epices -> plats et descriptions, plats multiples, QoL/divers. 
   - [x] Document word/excel sur les modifs de repas détaillées (voir descriptions plats code pour péremption etc.)
-  - [ ] Texte rapide pour description du mod dans la modlist DST
-  - [ ] Texte complet pour description du mod dans le workshop DST: ne pas oublier credits (design, images, code)
+  - [x] Texte rapide pour description du mod dans la modlist DST
+  - [x] Texte complet pour description du mod dans le workshop DST: ne pas oublier credits (design, images, code)
   - [ ] README.md Github (for professional portfolio)
   - [ ] Publication mod du Steam en non répertorié
 
