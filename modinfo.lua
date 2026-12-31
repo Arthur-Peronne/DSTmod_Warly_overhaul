@@ -1,5 +1,13 @@
 name = "Alternative Warly"
-description = "A complete rework of Warly: food memory with the last N dishes, seasonings transformed into dishes, and various QoL modifications."
+description = [[
+This "Alternative Warly" mod offers a rework of the character for Don't Starve Together.
+
+The main differences from the original Warly are:
+- Food memory: Warly now remembers the last 2 (early game) to 4 (late game) dishes eaten, instead of the dishes from the last 2 days.
+- The spice mechanic has been removed and spices transformed into Warly special dishes. There are now 15 (reworked) special dishes.
+- As he gains experience by cooking a dish, Warly now has chances to get multiple copies of this dish out of the crockpot.
+
+See the mod's Steam Workshop page for details.]]
 author = "Arthur P"
 version = "0.1.0"
 

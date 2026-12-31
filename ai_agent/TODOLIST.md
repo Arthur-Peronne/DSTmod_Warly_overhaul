@@ -178,10 +178,12 @@
   - [x] Icône du mod dans la modlist DST. 
 
 - [ ] **21. Documentation**
-  - [ ] Document word sur toutes les modifs du mod (repas simplifié) -> cf content. Ajouté/retiré au fur et à mesure. Introduction, mémoire, epices -> plats et descriptions, plats multiples, QoL/divers. 
-  - [ ] Document word/excel sur les modifs de repas détaillées (voir descriptions plats code pour péremption etc.)
+  - [x] Document word sur toutes les modifs du mod (repas simplifié) -> cf content. Ajouté/retiré au fur et à mesure. Introduction, mémoire, epices -> plats et descriptions, plats multiples, QoL/divers. 
+  - [x] Document word/excel sur les modifs de repas détaillées (voir descriptions plats code pour péremption etc.)
   - [ ] Texte rapide pour description du mod dans la modlist DST
   - [ ] Texte complet pour description du mod dans le workshop DST: ne pas oublier credits (design, images, code)
+  - [ ] README.md Github (for professional portfolio)
+  - [ ] Publication mod du Steam en non répertorié
 
 # Phase 9 - Avant publication du mod
 
@@ -190,8 +192,6 @@
 
 - [ ] **23. Test final multi** Avec idéalement un autre joueur de Warly, et un joueur avec un autre perso
   - [ ] Vérifier options mod client (affichage HUD et hauteur)
-
-
 
 - [ ] **24. Visuels d'information**
   - [ ] Visuel repas FIFO : plus de pénalité 2 jours, derniers 2/3/4 repas. Modificateurs modifiés: -25% de gain faim/santé/santé mentale par occurrence dans la liste (Attention 4 fois dans la liste, -100% -> refus de manger !)
