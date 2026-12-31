@@ -1,4 +1,4 @@
-name = "Alternative Warly"
+name = "Alternative Warly (dev)"
 description = [[
 This "Alternative Warly" mod offers a rework of the character for Don't Starve Together.
 

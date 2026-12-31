@@ -32,7 +32,8 @@ The mod extends the game without modifying its original files, and synchronizes 
 | Path | Content |
 |---|---|
 | `modinfo.lua`, `modmain.lua` | Mod options and entry point |
-| `scripts/` | Components, dishes, effects, and configuration |
+| `main/` | Game changes by topic: character, items, display, dish duplication, dishes, texts |
+| `scripts/` | New components, dish and effect objects, and configuration |
 | `tools/` | Python tools for textures and animations |
 | `documentation/` | User documentation |
 | `ai_agent/` | Specifications, technical notes, and task list (in French) |

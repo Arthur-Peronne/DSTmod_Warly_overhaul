@@ -1,5 +1,8 @@
 [h1]Introduction[/h1]
-This mod for Don't Starve Together offers you an "Alternative Warly", with hopefully a stronger incentive for day-to-day diet diversity, a more varied and balanced gameplay for both team play and solo play, while being more straightforward and accessible than the original character for new Warly players.
+
+[b]A simpler, more balanced Warly: no more spice grinding, a visible food memory, and 15 reworked dishes.[/b]
+
+This mod for Don't Starve Together offers you an "Alternative Warly", with a stronger incentive for day-to-day diet diversity and a more varied and balanced gameplay for both team play and solo play, while being more straightforward and accessible than the original character for new Warly players.
 
 [h1]Main changes[/h1]
 
@@ -49,5 +52,6 @@ See full changes from original DST Warly in the [b]exhaustive_documentation[/b] 
 [b]Coding:[/b] Anthropic/Claude Code, Arthur P.
 [b]Visuals:[/b] Klei Entertainment, Anthropic/Claude Code
 [b]Documentation:[/b] Arthur P.
+Based on my [url=https://kleiforums.com/forums/topic/124748-warly-rebalance-dst/]2020 Warly rebalance proposal[/url] on the Klei forums.
 
 Code, tools, and documentation available on [url=https://github.com/Arthur-Peronne/DSTmod_Warly_overhaul]GitHub[/url].
