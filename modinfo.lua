@@ -1,4 +1,4 @@
-name = "Alternative Warly (dev)"
+name = "Alternative Warly"
 description = [[
 This "Alternative Warly" mod offers a rework of the character for Don't Starve Together.
 
@@ -9,7 +9,7 @@ The main differences from the original Warly are:
 
 See the mod's Steam Workshop page for details.]]
 author = "Arthur P"
-version = "0.1.0"
+version = "0.1.1"
 
 api_version = 10
 
