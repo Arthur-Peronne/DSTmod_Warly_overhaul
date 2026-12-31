@@ -19,7 +19,7 @@ WARLY_CONFIG = {
 
     -- Number of times a dish must be cooked to reach full experience
     -- (overwritten by the "duplication_max_cooks" mod option, false = no duplication)
-    DUPLICATION_MAX_COOKS = 50,
+    DUPLICATION_MAX_COOKS = 25,
 
     -- List of Warly's exclusive dishes (for the +15 hunger bonus)
     EXCLUSIVE_DISHES = {

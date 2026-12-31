@@ -168,12 +168,6 @@
   - [x] Supprimer code non nécessaire (commenté, et éventuellement non commenté -> fonctions et variables obsolètes etc.)
   - [x] Autres tests nécessaires pour le mod en général ?
 
-- [x] **19bis. Various late modifications**
-  - [x] Modmain divisé en plusieurs + tests
-  - [x] Modifier description Steam: sujet Klei forum,  1ère phrase (par exemple "A simpler, more balanced Warly: no more spice grinding, a visible food memory, and 15 reworked dishes")
-
-
-
 --- 
 
 # Phase 8 - présentation du mod, visuels
@@ -189,6 +183,10 @@
   - [x] Texte complet pour description du mod dans le workshop DST: ne pas oublier credits (design, images, code)
   - [x] README.md Github (for professional portfolio)
   - [x] Publication mod du Steam en non répertorié
+
+- [x] **21bis. Various late modifications**
+  - [x] Modmain divisé en plusieurs + tests
+  - [x] Modifier description Steam: sujet Klei forum,  1ère phrase (par exemple "A simpler, more balanced Warly: no more spice grinding, a visible food memory, and 15 reworked dishes")
 
 # Phase 9 - Avant publication du mod
 

@@ -139,8 +139,8 @@ NB: Fish cordon bleu priority increased to 35 to prevail over Surf'n'turf
 
 #### B — Duplication des produits du crockpot
 
-- **Chances de duplication** d'un plat cuisiné au crockpot, après l'avoir cuisiné N fois (N vaut 50 par défaut): 70% 1 plat (normal), 16% 2 plats, 9% 3 plats, 4% 4 plats, 1% 5 plats (soit une espérance mathématique de 1,5 plats)
-- La croissance des chances de duplication est linéaire au fil de l'accumulation de l'expérience sur ce plat (ex: après 25 meatballs, on a 8% d'avoir 2 plats, 4,5% d'avoir 3 plats etc.)
+- **Chances de duplication** d'un plat cuisiné au crockpot, après l'avoir cuisiné N fois (N vaut 25 par défaut): 70% 1 plat (normal), 16% 2 plats, 9% 3 plats, 4% 4 plats, 1% 5 plats (soit une espérance mathématique de 1,5 plats)
+- La croissance des chances de duplication est linéaire au fil de l'accumulation de l'expérience sur ce plat (ex: après 12,5 meatballs, on a 8% d'avoir 2 plats, 4,5% d'avoir 3 plats etc.)
 
 A REECRIRE EN TABLEAU 
 

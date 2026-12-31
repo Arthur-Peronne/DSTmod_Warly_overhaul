@@ -5,7 +5,9 @@ local _require = GLOBAL.require
 local function warly_only(test_fn)
     return function(cooker, names, tags)
         local chef = GLOBAL.WARLY_CURRENT_CHEF
-        if chef == nil or not chef:HasTag("masterchef") then
+        -- nil: nobody is cooking, another mod is only reading the recipe
+        if chef == nil then chef = GLOBAL.ThePlayer end
+        if chef ~= nil and (not chef or not chef:HasTag("masterchef")) then
             return false
         end
         return test_fn(cooker, names, tags)
@@ -438,10 +440,11 @@ local spikyrolls = {
     name = "spikyrolls",
     overridebuild = "warly_dishes_food",
     test = warly_only(function(cooker, names, tags)
-        local cactus = (names.cactus_meat or 0) + (names.cactus_meat_cooked or 0)
         local pomegranate = (names.pomegranate or 0) + (names.pomegranate_cooked or 0)
-        return pomegranate >= 2
-            and cactus >= 1
+        if pomegranate < 2 then return false end
+        -- Read after the pomegranate check, so that Craft Pot can find the recipe
+        local cactus = (names.cactus_meat or 0) + (names.cactus_meat_cooked or 0)
+        return cactus >= 1
             and not tags.meat
             and not tags.inedible
     end),
@@ -560,4 +563,10 @@ if GetModConfigData("universal_dishes") then
             inst:AddTag("edible_" .. GLOBAL.FOODTYPE.GOODIES)
         end)
     end
+end
+
+-- Craft Pot compatibility: it does not know the Archives crock pot
+local AddCookingPot = GLOBAL.rawget(GLOBAL, "AddCookingPot")
+if AddCookingPot ~= nil then
+    AddCookingPot("archive_cookpot")
 end

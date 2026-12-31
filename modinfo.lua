@@ -9,7 +9,7 @@ The main differences from the original Warly are:
 
 See the mod's Steam Workshop page for details.]]
 author = "Arthur P"
-version = "0.1.1"
+version = "0.1.2"
 
 api_version = 10
 
@@ -159,12 +159,13 @@ configuration_options = {
     label   = "Dish duplication",
     hover   = "Number of times Warly must cook a dish to reach the best chances of getting extra portions",
     options = {
-        {description = "Very fast (10)",     data = 10},
-        {description = "Fast (20)",          data = 20},
-        {description = "Default (50)",       data = 50},
-        {description = "Slow (100)",         data = 100},
-        {description = "OFF",                data = false},
+        {description = "Very fast (1)",   data = 1},
+        {description = "Fast (10)",       data = 10},
+        {description = "Default (25)",    data = 25},
+        {description = "Slow (50)",       data = 50},
+        {description = "Very slow (100)", data = 100},
+        {description = "OFF",             data = false},
     },
-    default = 50,
+    default = 25,
     },
 }

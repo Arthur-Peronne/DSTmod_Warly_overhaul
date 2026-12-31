@@ -18,7 +18,7 @@ Most of the special dishes have been adjusted or reworked; the updated recipe ta
 [h2]Warly powers[/h2]
 [list]
 [*]Every special dish is now Warly's favorite food (+15 hunger) and gives him longer buff duration (x1.5).
-[*]Warly can now get multiple copies (up to 5!) of a dish out of the crockpot when he gains experience on a dish: after having cooked a dish 50 times in the world, he gets on average 1.5 copies.
+[*]Warly can now get multiple copies (up to 5!) of a dish out of the crockpot when he gains experience on a dish: after having cooked a dish 25 times in the world, he gets on average 1.5 copies.
 [/list]
 
 [h2]Misc[/h2]
@@ -44,7 +44,7 @@ See full changes from original DST Warly in the [b]exhaustive_documentation[/b] 
 [list]
 [*]Don't Starve Together only.
 [*]Mod required by all players.
-[*]Compatible with "Combined Status". No incompatibility known so far.
+[*]Compatible with "Combined Status" and “Craft pot”. No incompatibility known so far.
 [/list]
 
 [h1]Credits[/h1]

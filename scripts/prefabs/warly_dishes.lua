@@ -93,7 +93,16 @@ local function MakeDish(data)
         return inst
     end
 
-    return Prefab(data.name, fn, assets, prefabs)
+    local dish_assets = assets
+    if data.vanilla_art ~= nil then
+        -- Declares which vanilla icon this dish uses
+        dish_assets = {
+            Asset("ANIM", "anim/cook_pot_food.zip"),
+            Asset("INV_IMAGE", data.vanilla_art),
+        }
+    end
+
+    return Prefab(data.name, fn, dish_assets, prefabs)
 end
 
 local spicyburger = {

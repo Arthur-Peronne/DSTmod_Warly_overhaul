@@ -26,7 +26,7 @@ AddComponentPostInit("stewer", function(self)
     local orig_start = self.StartCooking
     self.StartCooking = function(stewer, doer, ...)
         local was_busy = stewer.targettime ~= nil
-        GLOBAL.WARLY_CURRENT_CHEF = doer -- read by warly_only() while vanilla picks the recipe
+        GLOBAL.WARLY_CURRENT_CHEF = doer or false -- false: cooking without a known chef
         orig_start(stewer, doer, ...)
         GLOBAL.WARLY_CURRENT_CHEF = nil
         if not was_busy then

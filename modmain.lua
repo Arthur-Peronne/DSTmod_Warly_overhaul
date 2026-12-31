@@ -32,11 +32,12 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/roastedvegetables.tex"),
     Asset("ANIM", "anim/warly_pot_halo.zip"),
 }
-RegisterInventoryItemAtlas("images/inventoryimages/spicyburger.xml", "spicyburger.tex")
-RegisterInventoryItemAtlas("images/inventoryimages/sweetsmoothie.xml", "sweetsmoothie.tex")
-RegisterInventoryItemAtlas("images/inventoryimages/saltedcodsoup.xml", "saltedcodsoup.tex")
-RegisterInventoryItemAtlas("images/inventoryimages/spikyrolls.xml", "spikyrolls.tex")
-RegisterInventoryItemAtlas("images/inventoryimages/roastedvegetables.xml", "roastedvegetables.tex")
+
+-- Full paths: other mods (e.g. Craft Pot) look for the icons with this path
+for _, dish in ipairs({ "spicyburger", "sweetsmoothie", "saltedcodsoup", "spikyrolls", "roastedvegetables" }) do
+    local atlas = GLOBAL.resolvefilepath("images/inventoryimages/" .. dish .. ".xml")
+    RegisterInventoryItemAtlas(atlas, dish .. ".tex")
+end
 
 -- Each file is loaded in this order, with the same environment as modmain.lua.
 -- "local" variables are not shared between files.

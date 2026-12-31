@@ -1076,7 +1076,7 @@ Quand Warly cuisine, la marmite peut donner de 1 à 5 exemplaires du plat. Les c
 | Portions dans la marmite, récolte | `AddComponentPostInit("stewer")` dans `modmain.lua` |
 | Chiffre et halo sur la marmite | boucle sur `POT_DISPLAY` dans `modmain.lua` |
 | Image du halo | `anim/warly_pot_halo.zip`, fabriquée par `tools/make_halo.py` |
-| Réglage | option `duplication_max_cooks` : 10, 20, 50 (défaut), 100 ou OFF (`false`) |
+| Réglage | option `duplication_max_cooks` : 1, 10, 25 (défaut), 50, 100 ou OFF (`false`) |
 
 ### Déroulement
 
@@ -1141,7 +1141,7 @@ local e = ThePlayer.components.warly_cookingexperience; local n = {0,0,0,0,0}; f
 | Progression | Attendu (1 / 2 / 3 / 4 / 5 plats) |
 |---|---|
 | 0 % ou OFF | 10000 / 0 / 0 / 0 / 0 |
-| 50 % (25 cuissons par défaut) | ~8500 / 800 / 450 / 200 / 50 |
+| 50 % (12,5 cuissons par défaut) | ~8500 / 800 / 450 / 200 / 50 |
 | 100 % | ~7000 / 1600 / 900 / 400 / 100 |
 
 Ne pas utiliser `c_findnext("cookpot")` : elle passe à une autre marmite du monde à chaque appel, pas à la plus proche. `FindClosestEntity` cherche autour du joueur (ici 10 unités), avec un filtre.
